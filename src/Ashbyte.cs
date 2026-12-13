@@ -13,8 +13,8 @@ using B=System.Windows.Controls.Button;
 [assembly: System.Reflection.AssemblyProduct("Ashbyte")]
 [assembly: System.Reflection.AssemblyTitle("Ashbyte")]
 [assembly: System.Reflection.AssemblyCompany("Asche")]
-[assembly: System.Reflection.AssemblyVersion("1.0.0.1")]
-[assembly: System.Reflection.AssemblyInformationalVersion("1.0.0-beta.1")]
+[assembly: System.Reflection.AssemblyVersion(Branding.Release + ".0")]
+[assembly: System.Reflection.AssemblyInformationalVersion(Branding.Release)]
 class Ashbyte:Window{
 static string home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),Branding.StorageId);
 static string exe=Path.Combine(home,Branding.StorageId+".exe"), link=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),Branding.StorageId+".lnk");

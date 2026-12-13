@@ -1,29 +1,42 @@
 # Ashbyte
 
-Set up Windows, install apps in batches and check for updates from one desktop app.
+**Fine-tune Windows and turn off features you don't use.**
 
-**[Download Ashbyte for Windows x64](https://github.com/Aschefn/Ashbyte/releases/download/v1.0.0-beta.1/Ashbyte-Setup.exe)** · [Version 1.0.0 Beta 1](https://github.com/Aschefn/Ashbyte/releases/tag/v1.0.0-beta.1) · [Deutsch](README.md)
+Ashbyte brings 33 Windows 10 and 11 settings together, including options buried in different menus or only partly exposed in Settings. Set the menu delay to 150 milliseconds, for example, without editing the registry yourself.
 
-![Software catalog with sample update data](docs/software.png)
+**[Download Ashbyte-Setup.exe](https://github.com/Aschefn/Ashbyte/releases/download/v1.0.2/Ashbyte-Setup.exe)** · [Version 1.0.2](https://github.com/Aschefn/Ashbyte/releases/tag/v1.0.2) · Windows x64 · [Deutsch](README.md)
 
-- Pick from 108 apps in 12 categories. WinGet handles installation and checks for available upgrades to installed apps, excluding Ashbyte itself. Disable startup checks in Settings.
-- Preview 33 Windows tweaks and save your selection as a reusable `.ashbyte` profile.
-- Choose one of six color styles, light or dark mode and German or English.
+![Ashbyte optimization profiles](docs/profiles.png)
 
-| Profiles | Aurora in dark mode |
+## What can you change?
+
+| Area | Examples |
 | --- | --- |
-| ![Profile editor](docs/profiles.png) | ![Appearance settings](docs/themes.png) |
+| Privacy | Disable the advertising ID, app launch tracking or automatic clipboard uploads |
+| Start and lock screen | Reduce app suggestions and Windows tips or hide recent files |
+| Gaming and input | Disable game recording, enable Game Mode or turn off mouse acceleration |
+| Explorer and desktop | Show file extensions, run Explorer in a separate process or disable minimize animations |
+
+Start with an everyday, gaming or privacy preset. Choose individual changes, save a reusable `.ashbyte` profile and review the preview before applying it. Ashbyte stops if it cannot verify a new restore point. You can undo saved settings in the history.
+
+Results depend on your Windows version and policies. Ashbyte may enable System Protection permanently and temporarily change the restore point interval. Some actions require administrator rights.
 
 ## Installation
 
-Requires Windows 10 or 11 x64 and .NET Framework 4.8. Software installation requires WinGet and internet access. This beta is unsigned. Compare `Get-FileHash .\Ashbyte-Setup.exe -Algorithm SHA256` with **SHA256SUMS.txt** from the release. Running the installer immediately installs to `%LOCALAPPDATA%\Ashbyte` and creates a Start menu shortcut.
+Run [Ashbyte-Setup.exe](https://github.com/Aschefn/Ashbyte/releases/download/v1.0.2/Ashbyte-Setup.exe) locally. If you use **Code → Download ZIP**, extract the archive first and run the EXE in the top-level folder. Setup installs directly to `%LOCALAPPDATA%\Ashbyte` and creates a Start menu shortcut.
 
-Applying optimizations requires a newly verified restore point. Ashbyte may enable System Protection permanently and temporarily change the restore point interval. Some operations require administrator rights. Ashbyte does not create restore points for software installations or WinGet upgrades.
+Requires Windows 10 or 11 x64 with .NET Framework 4.8. The EXE is unsigned. Compare `Get-FileHash .\Ashbyte-Setup.exe -Algorithm SHA256` with the [checksum](SHA256SUMS.txt).
 
-To uninstall, undo unwanted tweaks first. Select **Remove** in Settings and delete the folder after Ashbyte closes. Applied Windows settings persist.
+## Optional features
 
-## Build
+Use WinGet to install apps and check for updates. Startup checks can be disabled in Settings. These features require WinGet and internet access. Ashbyte does not create restore points for software installations or updates.
 
-Run `.\build.ps1` from the repository root in PowerShell on Windows x64 with .NET Framework 4.8. The output is `dist\Ashbyte-Setup.exe`.
+| Software with sample updates | Six color styles in light and dark mode |
+| --- | --- |
+| ![Software](docs/software.png) | ![Appearance](docs/themes.png) |
 
-[Report a bug](https://github.com/Aschefn/Ashbyte/issues/new) · [Icon credits](src/IconCredits.txt) · [Dashboard Icons license](src/Dashboard-LICENSE.txt)
+To uninstall, undo unwanted tweaks first. Select **Remove** in Settings and delete the folder after closing Ashbyte. Applied settings persist.
+
+To build from source, run `.\build.ps1` in PowerShell from the project root. The output is `dist\Ashbyte-Setup.exe`.
+
+[Icon credits](src/IconCredits.txt) · [Dashboard Icons license](src/Dashboard-LICENSE.txt)

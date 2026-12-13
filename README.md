@@ -1,41 +1,51 @@
-<div align="center">
-  <img src="src/Brand.png" width="154" alt="Ashbyte">
-  <h1>Ashbyte</h1>
-  <p>Windows einrichten, Programme installieren und Updates im Blick behalten.</p>
-  <p><strong><a href="https://github.com/Aschefn/Ashbyte/releases/download/v1.0.0-beta.1/Ashbyte-Setup.exe">Installer für Windows x64 herunterladen</a></strong> · <a href="https://github.com/Aschefn/Ashbyte/releases/tag/v1.0.0-beta.1">Version 1.0.0 Beta 1</a> · <a href="README.en.md">English</a></p>
-</div>
+# Ashbyte
 
-![Software auswählen und mit WinGet installieren](docs/software.png)
+**Windows gezielt anpassen und unerwünschte Funktionen abschalten.**
 
-## Einen neuen PC einrichten
+Ashbyte bündelt 33 Einstellungen für Windows 10 und 11. Einige sind über mehrere Menüs verteilt, andere lassen sich in der Windows-Oberfläche nur eingeschränkt anpassen. Mit Ashbyte kannst du zum Beispiel die Menüverzögerung auf 150 Millisekunden setzen, ohne selbst die Registry zu bearbeiten.
 
-1. **Programme auswählen.** Unter **Software** findest du 108 Programme in zwölf Kategorien. Wähle zum Beispiel Firefox, VLC und 7-Zip aus und starte die Installation gemeinsam. WinGet fragt bei Bedarf nach Lizenzbedingungen.
-2. **Windows anpassen.** Starte mit *Alltag*, *Gaming* oder *Privatsphäre*. Prüfe die Auswahl aus 33 Einstellungen, speichere sie als `.ashbyte`-Profil und sieh dir vor dem Anwenden die Änderungen an.
-3. **Aktuell bleiben.** Unter **Software → WinGet-Updates** siehst du verfügbare Updates für installierte Programme. Die automatische Suche beim Start kannst du über das Zahnrad ausschalten. Ashbyte selbst bleibt ausgenommen.
+**[Ashbyte-Setup.exe herunterladen](https://github.com/Aschefn/Ashbyte/releases/download/v1.0.2/Ashbyte-Setup.exe)** · [Version 1.0.2](https://github.com/Aschefn/Ashbyte/releases/tag/v1.0.2) · Windows x64 · [English](README.en.md)
 
-| Optimierungen und Profile | Nordlicht im Dunkelmodus |
+![Ashbyte – Optimieren mit den Vorlagen Alltag, Gaming und Privatsphäre](docs/profiles.png)
+
+## Was möchtest du ändern?
+
+| Bereich | Beispiele aus Ashbyte |
 | --- | --- |
-| [![Profil bearbeiten](docs/profiles.png)](docs/profiles.png) | [![Farbstil auswählen](docs/themes.png)](docs/themes.png) |
+| Privatsphäre | Werbe-ID deaktivieren, Erfassung von App-Starts abschalten oder den automatischen Upload der Zwischenablage ausschalten |
+| Startmenü und Sperrbildschirm | App-Empfehlungen und Windows-Tipps reduzieren, zuletzt verwendete Dateien ausblenden |
+| Gaming und Eingabe | Spielaufzeichnung deaktivieren, Spielmodus aktivieren oder Mausbeschleunigung ausschalten |
+| Explorer und Desktop | Dateiendungen einblenden, Explorer in einem getrennten Prozess starten oder Fensteranimationen beim Minimieren abschalten |
 
-Über das Zahnrad wechselst du zwischen Deutsch und Englisch und kombinierst sechs Farbstile mit dem hellen oder dunklen Modus. Die Screenshots stammen aus dem Testlauf mit Beispieldaten.
+### Ein Profil für deinen PC
 
-## Installation und Sicherheit
+1. Öffne **Optimieren** und wähle **Alltag**, **Gaming** oder **Privatsphäre** als Ausgangspunkt.
+2. Passe die Auswahl an. Mit **Profil speichern** kannst du sie als `.ashbyte`-Datei aufbewahren und später wieder laden.
+3. Klicke auf **Anwenden** und prüfe die Vorschau. Ashbyte erstellt vor der Änderung einen Wiederherstellungspunkt. Kann Ashbyte den neuen Punkt nicht bestätigen, stoppt der Vorgang.
 
-Für Windows 10 und 11 (x64) mit .NET Framework 4.8. Für den Softwarekatalog brauchst du WinGet und eine Internetverbindung.
+Im **Verlauf** kannst du gesicherte Einstellungen zurücksetzen. Welche Optionen wirken, hängt von der Windows-Version und den geltenden Richtlinien ab. Für den Wiederherstellungspunkt kann Ashbyte den Computerschutz dauerhaft aktivieren und das Erstellungsintervall vorübergehend ändern. Einzelne Aktionen benötigen Administratorrechte.
 
-- Lade **Ashbyte-Setup.exe** aus den [Releases](https://github.com/Aschefn/Ashbyte/releases) herunter. Die ZIP-Datei unter **Code** enthält den Quellcode. Das Setup installiert Ashbyte beim Start direkt unter `%LOCALAPPDATA%\Ashbyte` und erstellt einen Startmenüeintrag.
-- Die Beta ist unsigniert. Vergleiche bei Bedarf die Ausgabe von `Get-FileHash .\Ashbyte-Setup.exe -Algorithm SHA256` mit der Datei **SHA256SUMS.txt** aus demselben Release.
-- Vor dem Anwenden unter **Optimieren** prüft Ashbyte, ob ein neuer Wiederherstellungspunkt erstellt wurde. Ohne Bestätigung stoppt der Vorgang. Dafür kann Ashbyte den Computerschutz dauerhaft aktivieren und das Erstellungsintervall vorübergehend ändern. Für einzelne Aktionen sind Administratorrechte erforderlich. Softwareinstallationen und WinGet-Updates legen über Ashbyte keinen Wiederherstellungspunkt an.
-- Zum Entfernen unter **Einstellungen** auf **Entfernen** klicken und nach dem Schließen den geöffneten Ordner löschen. Bereits angewandte Windows-Einstellungen bleiben bestehen. Mache sie bei Bedarf vorher im Verlauf rückgängig.
+## Installation
 
-## Selbst bauen
+Lade die [EXE](https://github.com/Aschefn/Ashbyte/releases/download/v1.0.2/Ashbyte-Setup.exe) herunter und öffne sie lokal. Falls du **Code → Download ZIP** verwendest, entpacke das Archiv und starte **Ashbyte-Setup.exe** im Hauptordner. Das Setup installiert Ashbyte direkt unter `%LOCALAPPDATA%\Ashbyte` und erstellt einen Startmenüeintrag.
 
-Im Projektordner auf einem Windows-x64-System mit .NET Framework 4.8 in PowerShell ausführen.
+Ashbyte benötigt Windows 10 oder 11 (x64) mit .NET Framework 4.8. Die EXE ist unsigniert. Du kannst die Ausgabe von `Get-FileHash .\Ashbyte-Setup.exe -Algorithm SHA256` mit der [Prüfsumme](SHA256SUMS.txt) vergleichen.
 
-```powershell
-.\build.ps1
-```
+## Optional in Ashbyte
 
-Der Installer liegt anschließend unter `dist\Ashbyte-Setup.exe`. [Symbolquellen](src/IconCredits.txt) · [Lizenz der Dashboard Icons](src/Dashboard-LICENSE.txt)
+Unter **Software** kannst du über WinGet Programme installieren und nach Updates für installierte Apps suchen. Die Suche beim Start lässt sich über das Zahnrad ausschalten. Für diese Funktionen brauchst du WinGet und Internetzugang. Ashbyte erstellt für Softwareinstallationen und Updates keine Wiederherstellungspunkte.
 
-Fehler gefunden? [Erstelle ein Issue](https://github.com/Aschefn/Ashbyte/issues/new) mit Windows-Version, Schritten zum Nachstellen und der genauen Fehlermeldung. Entferne persönliche Daten aus Screenshots.
+| Softwareauswahl | Sechs Farbstile in Hell und Dunkel |
+| --- | --- |
+| ![Software mit beispielhaften Update-Daten](docs/software.png) | ![Einstellungen im Farbstil Nordlicht](docs/themes.png) |
+
+<details>
+<summary>Entfernen und selbst bauen</summary>
+
+**Entfernen** · Mache gewünschte Änderungen zuerst im Verlauf rückgängig. Wähle dann unter Einstellungen **Entfernen** und lösche nach dem Schließen den geöffneten Ordner. Angewandte Windows-Einstellungen bleiben sonst aktiv.
+
+**Selbst bauen** · Führe im Projektordner in PowerShell `.\build.ps1` aus. Der neue Build liegt unter `dist\Ashbyte-Setup.exe`.
+
+[Symbolquellen](src/IconCredits.txt) · [Lizenz der Dashboard Icons](src/Dashboard-LICENSE.txt)
+
+</details>
