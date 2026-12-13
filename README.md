@@ -1,4 +1,4 @@
-![Ashbyte – Feineinstellungen für Windows](docs/banner.png)
+![Ashbyte – make your PC great again](docs/banner.png)
 
 # Ashbyte
 
