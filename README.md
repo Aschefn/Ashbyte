@@ -2,7 +2,7 @@
   <img src="src/Brand.png" width="154" alt="Ashbyte">
   <h1>Ashbyte</h1>
   <p>Windows einrichten, Programme installieren und Updates im Blick behalten.</p>
-  <p><strong><a href="https://github.com/Aschefn/Ashbyte/releases/download/v2.0.0-beta.1/Ashbyte-Setup.exe">Installer für Windows x64 herunterladen</a></strong> · <a href="https://github.com/Aschefn/Ashbyte/releases/tag/v2.0.0-beta.1">Version 2.0 Beta 1</a> · <a href="README.en.md">English</a></p>
+  <p><strong><a href="https://github.com/Aschefn/Ashbyte/releases/download/v1.0.0-beta.1/Ashbyte-Setup.exe">Installer für Windows x64 herunterladen</a></strong> · <a href="https://github.com/Aschefn/Ashbyte/releases/tag/v1.0.0-beta.1">Version 1.0.0 Beta 1</a> · <a href="README.en.md">English</a></p>
 </div>
 
 ![Software auswählen und mit WinGet installieren](docs/software.png)
@@ -39,5 +39,3 @@ Im Projektordner auf einem Windows-x64-System mit .NET Framework 4.8 in PowerShe
 Der Installer liegt anschließend unter `dist\Ashbyte-Setup.exe`. [Symbolquellen](src/IconCredits.txt) · [Lizenz der Dashboard Icons](src/Dashboard-LICENSE.txt)
 
 Fehler gefunden? [Erstelle ein Issue](https://github.com/Aschefn/Ashbyte/issues/new) mit Windows-Version, Schritten zum Nachstellen und der genauen Fehlermeldung. Entferne persönliche Daten aus Screenshots.
-
-Entwickelt von [Asche](https://github.com/Aschefn).

@@ -9,7 +9,7 @@ using System.Windows.Media.Imaging;
 internal static class Branding {
     internal const string Name = "Ashbyte";
     internal const string Title = Name;
-    internal const string Version = "2.0 Beta 1";
+    internal const string Version = "Version 1.0.0 Beta 1";
     internal const string Author = "Asche";
     internal const string StorageId = "Ashbyte";
     internal static string Text(string value) {
@@ -62,6 +62,3 @@ internal static class Branding {
             Margin=new Thickness(0,0,0,17),Background=Brushes.Transparent};
     }
 }
-
-
-
