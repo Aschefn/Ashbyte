@@ -190,6 +190,8 @@ void Settings(){
     Label(L("WinGet-Updates","WinGet updates"));
     Row(L("WinGet beim Start prüfen","Check for updates at startup"),L("Ergebnisse für installierte Programme erscheinen unter Software. Ashbyte ist ausgeschlossen.","Results for installed apps appear under Software. Ashbyte is excluded."),Pick(new[]{L("Ein","On"),L("Aus","Off")},autoCheck?0:1,i=>{autoCheck=i==0;SavePrefs();}));
 
+    Label("Release Notes");
+    Row(Branding.Version,L("• 7 neue Optionen für Explorer und Taskleiste\n• Kurze Erklärungen zu allen 40 Optimierungen\n• Bisherige Profile bleiben kompatibel","• 7 new Explorer and taskbar options\n• Short explanations for all 40 tweaks\n• Existing profiles remain compatible"));
     Label(L("Über","About"));Row(Branding.Name,Branding.Version+"   ·   © "+Branding.Author);
 }
 
@@ -470,6 +472,13 @@ case "App-Empfehlungen im Startmenü reduzieren":return "Reduce Start menu sugge
 case "Tipps in Einstellungen reduzieren":return "Reduce Settings tips";
 case "Sperrbildschirm-Tipps reduzieren":return "Reduce lock screen tips";
 case "Einrastfunktion für Fenster ausschalten":return "Disable window snapping";
+case "App-Zähler in der Taskleiste ausblenden":return "Hide taskbar badges";
+case "Zuletzt verwendete Dateien nur im Explorer ausblenden":return "Hide recent files in Explorer only";
+case "Häufig verwendete Ordner ausblenden":return "Hide frequent folders";
+case "Hinweise von Synchronisierungsdiensten ausblenden":return "Hide sync provider notifications";
+case "Infofenster für Dateien und Ordner abschalten":return "Disable file and folder tooltips";
+case "App-Symbole auf Vorschaubildern ausblenden":return "Hide app icons on thumbnails";
+case "Dateivorschau im Vorschaubereich deaktivieren":return "Disable preview handlers in the preview pane";
 case "Webbrowser":return "Browsers";
 case "Kommunikation":return "Communication";
 case "Musik und Video":return "Music and video";
@@ -527,7 +536,57 @@ static string[] defs={
 @"App-Empfehlungen im Startmenü reduzieren|ContentDeliveryManager|SubscribedContent-338388Enabled|0",
 @"Tipps in Einstellungen reduzieren|ContentDeliveryManager|SubscribedContent-338393Enabled|0",
 @"Sperrbildschirm-Tipps reduzieren|ContentDeliveryManager|RotatingLockScreenOverlayEnabled|0",
-@"Einrastfunktion für Fenster ausschalten|@Desktop|WindowArrangementActive|0"};
+@"Einrastfunktion für Fenster ausschalten|@Desktop|WindowArrangementActive|0",
+@"App-Zähler in der Taskleiste ausblenden|Explorer\Advanced|TaskbarBadges|0",
+@"Zuletzt verwendete Dateien nur im Explorer ausblenden|Explorer|ShowRecent|0",
+@"Häufig verwendete Ordner ausblenden|Explorer|ShowFrequent|0",
+@"Hinweise von Synchronisierungsdiensten ausblenden|Explorer\Advanced|ShowSyncProviderNotifications|0",
+@"Infofenster für Dateien und Ordner abschalten|Explorer\Advanced|ShowInfoTip|0",
+@"App-Symbole auf Vorschaubildern ausblenden|Explorer\Advanced|ShowTypeOverlay|0",
+@"Dateivorschau im Vorschaubereich deaktivieren|Explorer\Advanced|ShowPreviewHandlers|0"};
+static string Explain(int i){
+switch(i){
+case 0:return L("Zeigt Endungen wie .pdf und .exe, damit du den Dateityp erkennst.","Shows extensions such as .pdf and .exe so you can identify file types.");
+case 1:return L("Blendet versteckte Dateien und Ordner ein. Geschützte Systemdateien bleiben separat geregelt.","Shows hidden files and folders. Protected system files have a separate setting.");
+case 2:return L("Öffnet neue Explorer-Fenster mit deinen Laufwerken statt mit der Startseite.","Opens Explorer at your drives instead of Home.");
+case 3:return L("Zeigt in der Titelleiste den ganzen Ordnerpfad, soweit Windows ihn unterstützt.","Shows the full folder path in the title bar where supported.");
+case 4:return L("Macht durchscheinende Windows-Flächen wie das Startmenü undurchsichtig.","Makes translucent surfaces such as the Start menu opaque.");
+case 5:return L("Verwendet dunkle Farben in Apps, die dem Windows-Design folgen.","Uses dark colors in apps that follow the Windows theme.");
+case 6:return L("Schaltet Taskleiste und Startmenü auf das dunkle Windows-Design um.","Uses the dark Windows theme for the taskbar and Start menu.");
+case 7:return L("Entfernt die Schaltfläche für virtuelle Desktops. Win + Tab bleibt verfügbar.","Hides the virtual desktops button. Win + Tab still works.");
+case 8:return L("Windows priorisiert beim Spielen die Ressourcen für das laufende Spiel.","Lets Windows prioritize resources for the game you are playing.");
+case 9:return L("Deaktiviert die Windows-Aufnahme von Spielclips für dein Konto.","Turns off Windows game clip recording for your account.");
+case 10:return L("Apps können die Windows-Werbe-ID nicht mehr für personalisierte Anzeigen nutzen.","Stops apps using the Windows advertising ID to personalize ads.");
+case 11:return L("Windows erfasst App-Starts nicht mehr für die Liste häufig genutzter Apps.","Stops Windows tracking app launches for the most-used apps list.");
+case 12:return L("Blendet zuletzt geöffnete Elemente in Start, Explorer und Sprunglisten aus.","Hides recent items in Start, Explorer and jump lists.");
+case 13:return L("Reduziert eingeblendete Hinweise zu Windows-Funktionen.","Reduces pop-up tips about Windows features.");
+case 14:return L("Reduziert Vorschläge für weitere Apps im Startmenü.","Reduces suggestions for additional apps in Start.");
+case 15:return L("Win + V sammelt keine weiteren Einträge. Normales Kopieren und Einfügen bleibt möglich.","Stops Win + V collecting entries. Regular copy and paste still works.");
+case 16:return L("Kopierte Inhalte werden nicht mehr automatisch mit anderen Geräten synchronisiert.","Stops automatic syncing of copied content to other devices.");
+case 17:return L("Entfernt die nachlaufenden Zeigerbilder bei Mausbewegungen.","Removes the trail of pointer images when moving the mouse.");
+case 18:return L("Der Mauszeiger reagiert gleichmäßiger auf schnelle und langsame Bewegungen.","Makes pointer movement more consistent at different mouse speeds.");
+case 19:return L("Klassische Untermenüs öffnen sich nach 150 Millisekunden, wenn du darauf zeigst.","Classic submenus open after hovering for 150 milliseconds.");
+case 20:return L("Fenster werden ohne Übergangsanimation minimiert und wiederhergestellt.","Minimizes and restores windows without a transition animation.");
+case 21:return L("Trennt Ordnerfenster vom Desktop-Prozess. Das kann mehr Arbeitsspeicher benötigen.","Runs folder windows separately from the desktop shell. This may use more memory.");
+case 22:return L("Zeigt neben dem Laufwerknamen auch den Buchstaben, etwa C:.","Shows the drive letter, such as C:, alongside the drive name.");
+case 23:return L("Erleichtert die Auswahl mehrerer Dateien ohne gedrückte Strg-Taste.","Lets you select multiple files without holding Ctrl.");
+case 24:return L("Ersetzt die Vorschaubilder von Fotos und Videos durch Dateisymbole.","Replaces photo and video thumbnails with file icons.");
+case 25:return L("Zeigt unten im Explorer die Anzahl der Elemente und die aktuelle Auswahl.","Shows item and selection counts at the bottom of Explorer.");
+case 26:return L("Verschiebt Start und angeheftete Apps unter Windows 11 an den linken Rand.","Moves Start and pinned apps to the left on Windows 11.");
+case 27:return L("Ergänzt die Taskleistenuhr um Sekunden, sofern deine Windows-Version das unterstützt.","Adds seconds to the taskbar clock on supported versions of Windows.");
+case 28:return L("Entfernt das Suchfeld. Mit Win + S kannst du weiterhin suchen.","Hides the search box. You can still search with Win + S.");
+case 29:return L("Reduziert Hinweise auf empfohlene Apps in unterstützten Startmenü-Versionen.","Reduces promoted app recommendations on supported Start menu versions.");
+case 30:return L("Reduziert vorgeschlagene Inhalte in den Windows-Einstellungen.","Reduces suggested content in Windows Settings.");
+case 31:return L("Reduziert Hinweise und Fakten auf dem Sperrbildschirm, je nach Hintergrund.","Reduces tips and facts on the lock screen depending on the background.");
+case 32:return L("Fenster docken beim Ziehen an den Bildschirmrand nicht mehr automatisch an.","Stops windows snapping automatically when dragged to the screen edge.");
+case 33:return L("Entfernt Zähler auf App-Symbolen. Benachrichtigungen kommen weiterhin an.","Hides counts on app icons. Notifications still arrive.");
+case 34:return L("Blendet die Liste auf der Explorer-Startseite aus, ohne Dateien zu löschen.","Hides the recent list on Explorer Home without deleting files.");
+case 35:return L("Entfernt automatisch vorgeschlagene Ordner. Angeheftete Ordner bleiben sichtbar.","Hides automatically suggested folders. Pinned folders remain visible.");
+case 36:return L("Unterdrückt Hinweise von Synchronisierungsdiensten im Explorer. Die Synchronisierung läuft weiter.","Hides sync provider notices in Explorer. File syncing continues.");
+case 37:return L("Verhindert, dass Dateidetails beim Zeigen auf ein Element eingeblendet werden.","Stops file details popping up when you hover over an item.");
+case 38:return L("Entfernt das kleine App-Symbol auf Miniaturansichten. Vorschaubilder bleiben erhalten.","Removes the small app icon on thumbnails without disabling thumbnails.");
+case 39:return L("Der Explorer zeigt im Vorschaufenster keine Inhalte wie PDF-Seiten mehr an.","Stops preview handlers displaying file contents in the Explorer preview pane.");
+default:throw new ArgumentOutOfRangeException("i");}}
 static string[] D(int i){var d=defs[i].Split('|');d[0]=Translate(d[0]);return d;}
 static string Key(int i){string k=D(i)[1];return (k.StartsWith("@")?"":root)+(k.StartsWith("@")?@"Control Panel\"+k.Substring(1):@"Microsoft\"+(k.StartsWith("#")?k.Substring(1):@"Windows\"+(k.StartsWith("!")?k.Substring(1):@"CurrentVersion\"+k)));}
 static Dictionary<int,string> mock=new Dictionary<int,string>(); static string Read(int i){if(test)return mock.ContainsKey(i)?mock[i]:"-";
@@ -576,14 +635,16 @@ if(ids.Select(i=>Key(i)+"/"+D(i)[2]).Distinct().Count()!=ids.Length)throw new Ex
 if(w.applyButton.IsEnabled)throw new Exception("Empty selection");
 w.Select(1,2,3);
 string file=Path.Combine(home,"gaming.ashbyte"),legacy=Path.Combine(home,"profil.txt");
-w.SaveTo(file);w.Select(4);w.LoadFrom(file);
+w.Select(0,32,33,39);w.SaveTo(file);w.Select(4);w.LoadFrom(file);if(!w.Selected().SequenceEqual(new[]{0,32,33,39}))throw new Exception("New profile");
+w.Select(1,2,3);w.SaveTo(file);w.Select(4);w.LoadFrom(file);
 if(!w.Selected().SequenceEqual(new[]{1,2,3})||History().Length!=0)throw new Exception("Roundtrip");
 File.WriteAllLines(legacy,new[]{"4","8","9","20"});w.LoadFrom(legacy);
-foreach(var invalid in new[]{"AshbyteProfile/1\n33","AshbyteProfile/1\n1\n1","AshbyteProfile/1\n-1","AshbyteProfile/2\n1","AshbyteProfile/1\ncmd.exe","AshbyteProfile/1",new string('x',5000)}){
+foreach(var invalid in new[]{"AshbyteProfile/1\n"+defs.Length,"AshbyteProfile/1\n1\n1","AshbyteProfile/1\n-1","AshbyteProfile/2\n1","AshbyteProfile/1\ncmd.exe","AshbyteProfile/1",new string('x',5000)}){
 File.WriteAllText(file,invalid);try{w.LoadFrom(file);throw new Exception("Rejected profile");}catch(InvalidDataException){}
 if(!w.Selected().SequenceEqual(new[]{4,8,9,20}))throw new Exception("Selection changed");}
 w.Page(0);w.Page(1);w.UpdateLayout();w.Capture("Profile.png");
-w.Switch(false);w.UpdateLayout();CheckFrame(w,true);w.Capture("ProfileDark.png");w.Switch(true);
+w.Switch(false);w.UpdateLayout();CheckFrame(w,true);w.Capture("ProfileDark.png");w.scroll.ScrollToEnd();w.UpdateLayout();w.Capture("More.png");w.Switch(true);
+for(int j=0;j<defs.Length;j++){if(String.IsNullOrWhiteSpace(Explain(j))||!(w.checks[j].Content is StackPanel))throw new Exception("Descriptions");}
 if(w.Selected().Length!=4||!w.applyButton.IsEnabled)throw new Exception("Switch");
 w.Switch(true);w.Switch(false);simulateFailure=true;w.Preview();if(w.current!=1||History().Length!=0)throw new Exception("Protection");simulateFailure=false;
 w.Select(1,2,3);w.Preview();Undo();for(int i=0;i<pages.Length;i++){w.Page(i);w.Measure(new Size(1080,740));w.Arrange(new Rect(0,0,1080,740));w.UpdateLayout();if(i==4){if(w.boxes.Select(b=>b.Tag).Distinct().Count()!=108)throw new Exception("Katalog");w.boxes[0].IsChecked=true;w.boxes[1].IsChecked=true;w.boxes[107].IsChecked=true;w.Page(4);if(w.boxes.Count(b=>b.IsChecked==true)!=3)throw new Exception("Auswahl");w.UpdateLayout();w.Capture("katalog.png");if(icons.Count!=108)throw new Exception("Icons");simulateFailure=true;w.Batch(false).GetAwaiter().GetResult();if(w.chosen.Count!=1||!w.report.Contains("0x00000001")||!w.report.Contains("Erfolgreich"))throw new Exception("Batch");w.Batch(true).GetAwaiter().GetResult();if(w.busy||w.chosen.Count!=1||!w.report.Contains("0x00000001"))throw new Exception("Upgrade");simulateFailure=false;}if(w.body.ActualWidth<400)throw new Exception("Layout");}
@@ -682,9 +743,16 @@ checks.Clear();
 
 
 for(int i=0;i<defs.Length;i++){
-if(i==21)Label(L("Weitere Explorer- und Desktopoptionen","More Explorer and desktop settings"));if(i==0||i==8||i==10||i==17)Label(i==0?L("Explorer & Design","Explorer & appearance"):i==8?L("Gaming","Gaming"):i==10?L("Datenschutz","Privacy"):L("Eingabe & Bewegung","Input & motion"));
+if(i==33)Label(L("Taskleiste und Explorer aufräumen","Simplify the taskbar and Explorer"));if(i==21)Label(L("Weitere Explorer- und Desktopoptionen","More Explorer and desktop settings"));if(i==0||i==8||i==10||i==17)Label(i==0?L("Explorer & Design","Explorer & appearance"):i==8?L("Gaming","Gaming"):i==10?L("Datenschutz","Privacy"):L("Eingabe & Bewegung","Input & motion"));
 var d=D(i);var box=new CheckBox{Foreground=C("222B39"),Content=d[0],Margin=new Thickness(10,9,0,9),ToolTip=@"HKCU\"+Key(i)+"\n"+d[2]+" → "+d[3]};
 try{if(Read(i)==d[3]){box.Content+=L("    ✓ gesetzt","    ✓ applied");box.Foreground=C("2554A4");}}catch{box.IsEnabled=false;box.Content+=L("   gesperrt","   locked");}
+var panel=new StackPanel();
+var title=T(box.Content.ToString(),14);title.Foreground=box.Foreground;title.Margin=new Thickness(0);
+panel.Children.Add(title);
+var hint=T(Explain(i),12,"58657A");hint.Margin=new Thickness(0,3,0,0);panel.Children.Add(hint);
+box.HorizontalContentAlignment=HorizontalAlignment.Stretch;box.Content=panel;
+System.Windows.Automation.AutomationProperties.SetName(box,d[0]);
+System.Windows.Automation.AutomationProperties.SetHelpText(box,Explain(i));
 checks[i]=box;box.Checked+=boxChange;box.Unchecked+=boxChange;body.Children.Add(box);}
 Choose(previous,prior);}void boxChange(object sender,RoutedEventArgs e){if(!selecting){profileName="";RefreshChoice();}}
 void Preview(){
@@ -790,7 +858,7 @@ switch(n){
 case 8:Settings();break;case 9:SoftwareTabs(true);Updates();break;case 0:
 DiskPanel();
 Label(L("Schnellzugriff","Quick access"));
-Row(L("Dein Profil","Your profile"),L("33 Optionen für Windows, Gaming und Datenschutz","33 Windows, gaming and privacy options"),Btn(L("Anpassen","Customize"),()=>Page(1),true));
+Row(L("Dein Profil","Your profile"),L("40 Optionen für Windows, Gaming und Datenschutz","40 Windows, gaming and privacy options"),Btn(L("Anpassen","Customize"),()=>Page(1),true));
 Row(L("Speicher aufräumen","Free up storage"),L("Apps entfernen und temporäre Dateien prüfen","Remove apps and review temporary files"),Btn(L("Ansehen","Review"),()=>Page(3)));
 Tool(L("Energie & Akku","Power & battery"),L("Leistungsmodus oder Energiesparen auswählen","Select performance or energy saving mode"),"ms-settings:powersleep");
 Tool(L("Autostart","Startup apps"),L("Programme beim Anmelden verwalten","Manage apps launched at sign-in"),"ms-settings:startupapps");break;

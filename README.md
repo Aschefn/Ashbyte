@@ -2,11 +2,17 @@
 
 **Windows gezielt anpassen und unerwünschte Funktionen abschalten.**
 
-Ashbyte bündelt 33 Einstellungen für Windows 10 und 11. Einige sind über mehrere Menüs verteilt, andere lassen sich in der Windows-Oberfläche nur eingeschränkt anpassen. Mit Ashbyte kannst du zum Beispiel die Menüverzögerung auf 150 Millisekunden setzen, ohne selbst die Registry zu bearbeiten.
+Ashbyte bündelt 40 Einstellungen für Windows 10 und 11. Einige sind über mehrere Menüs verteilt, andere lassen sich in der Windows-Oberfläche nur eingeschränkt anpassen. Mit Ashbyte kannst du zum Beispiel die Menüverzögerung auf 150 Millisekunden setzen, ohne selbst die Registry zu bearbeiten.
 
-**[Ashbyte-Setup.exe herunterladen](https://github.com/Aschefn/Ashbyte/releases/download/v1.0.2/Ashbyte-Setup.exe)** · [Version 1.0.2](https://github.com/Aschefn/Ashbyte/releases/tag/v1.0.2) · Windows x64 · [English](README.en.md)
+**[Ashbyte-Setup.exe herunterladen](https://github.com/Aschefn/Ashbyte/releases/download/v1.0.3/Ashbyte-Setup.exe)** · [Version 1.0.3](https://github.com/Aschefn/Ashbyte/releases/tag/v1.0.3) · Windows x64 · [English](README.en.md)
 
 ![Ashbyte – Optimieren mit den Vorlagen Alltag, Gaming und Privatsphäre](docs/profiles.png)
+
+## Neu in Version 1.0.3
+
+Alle 40 Optionen erklären direkt unter dem Schalter, was sich ändert. Unter **Taskleiste und Explorer aufräumen** findest du sieben neue Optionen. Du kannst zum Beispiel App-Zähler ausblenden, ohne Benachrichtigungen abzuschalten, oder häufig besuchte Ordner ausblenden und angeheftete Ordner behalten. Die Änderungen je Version findest du unter **Einstellungen → Release Notes**.
+
+[Sieben neue Optionen ansehen](docs/options.png)
 
 ## Was möchtest du ändern?
 
@@ -27,7 +33,7 @@ Im **Verlauf** kannst du gesicherte Einstellungen zurücksetzen. Welche Optionen
 
 ## Installation
 
-Lade die [EXE](https://github.com/Aschefn/Ashbyte/releases/download/v1.0.2/Ashbyte-Setup.exe) herunter und öffne sie lokal. Falls du **Code → Download ZIP** verwendest, entpacke das Archiv und starte **Ashbyte-Setup.exe** im Hauptordner. Das Setup installiert Ashbyte direkt unter `%LOCALAPPDATA%\Ashbyte` und erstellt einen Startmenüeintrag.
+Lade die [EXE](https://github.com/Aschefn/Ashbyte/releases/download/v1.0.3/Ashbyte-Setup.exe) herunter und öffne sie lokal. Falls du **Code → Download ZIP** verwendest, entpacke das Archiv und starte **Ashbyte-Setup.exe** im Hauptordner. Das Setup installiert Ashbyte direkt unter `%LOCALAPPDATA%\Ashbyte` und erstellt einen Startmenüeintrag.
 
 Ashbyte benötigt Windows 10 oder 11 (x64) mit .NET Framework 4.8. Die EXE ist unsigniert. Du kannst die Ausgabe von `Get-FileHash .\Ashbyte-Setup.exe -Algorithm SHA256` mit der [Prüfsumme](SHA256SUMS.txt) vergleichen.
 

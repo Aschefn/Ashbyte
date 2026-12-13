@@ -9,7 +9,7 @@ using System.Windows.Media.Imaging;
 internal static class Branding {
     internal const string Name = "Ashbyte";
     internal const string Title = Name;
-    internal const string Release = "1.0.2";
+    internal const string Release = "1.0.3";
     internal const string Version = "Version " + Release;
     internal const string Author = "Asche";
     internal const string StorageId = "Ashbyte";
