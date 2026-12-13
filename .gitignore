@@ -1,0 +1,6 @@
+dist/
+*.user
+.vs/
+*.pdb
+test-*/
+result.txt
