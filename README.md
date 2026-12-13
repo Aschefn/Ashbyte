@@ -1,3 +1,5 @@
+![Ashbyte – Feineinstellungen für Windows](docs/banner.png)
+
 # Ashbyte
 
 **Windows gezielt anpassen und unerwünschte Funktionen abschalten.**
