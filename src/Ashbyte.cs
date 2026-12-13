@@ -23,10 +23,10 @@ static bool en,dark,accepted,simulateFailure;
 static string L(string de,string english){return Branding.Text(en?english:de);}
 static string pref{get{return Path.Combine(home,"settings.ini");}}
 static bool autoCheck=true;
-static string PrefText(){return (en?"en":"de")+"\nmode="+(dark?"dark":"light")+"\nupdates="+(autoCheck?"on":"off")+"\nstyle="+styles[styleIndex];}
+static string PrefText(){return (en?"en":"de")+"\nmode="+(dark?"dark":"light")+"\nupdates="+(autoCheck?"on":"off")+"\ngithub="+(githubCheck?"on":"off")+"\nstyle="+styles[styleIndex];}
 static void ReadPrefs(string data){
 var lines=data.Replace("\r","").Split('\n');
-en=lines[0].StartsWith("en");dark=!lines.Contains("mode=light");autoCheck=!lines.Contains("updates=off");styleIndex=Math.Max(0,Array.FindIndex(styles,x=>lines.Contains("style="+x)));}
+en=lines[0].StartsWith("en");dark=!lines.Contains("mode=light");autoCheck=!lines.Contains("updates=off");githubCheck=!lines.Contains("github=off");styleIndex=Math.Max(0,Array.FindIndex(styles,x=>lines.Contains("style="+x)));}
 static void SavePrefs(){File.WriteAllText(pref,PrefText());}
 static void LoadPrefs(){ReadPrefs(File.Exists(pref)?File.ReadAllText(pref):System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);}
 B gear,updateLink;
@@ -187,11 +187,12 @@ void Settings(){
     Label(L("Darstellung","Appearance"));
     Row(L("Design","Theme"),L("Gilt für Fenster und Titelleiste.","Applies to the window and title bar."),Pick(new[]{L("Dunkel","Dark"),L("Hell","Light")},dark?0:1,i=>{if((i==0)!=dark)Switch(false);}));
     StyleRow();Row(L("Sprache","Language"),L("Wird sofort übernommen.","Applies immediately."),Pick(new[]{"Deutsch","English"},en?1:0,i=>{if((i==1)!=en)Switch(true);}));
-    Label(L("WinGet-Updates","WinGet updates"));
+    Label(L("Aktualisierungen","Updates"));
     Row(L("WinGet beim Start prüfen","Check for updates at startup"),L("Ergebnisse für installierte Programme erscheinen unter Software. Ashbyte ist ausgeschlossen.","Results for installed apps appear under Software. Ashbyte is excluded."),Pick(new[]{L("Ein","On"),L("Aus","Off")},autoCheck?0:1,i=>{autoCheck=i==0;SavePrefs();}));
 
+    Row(L("Ashbyte-Updates","Ashbyte updates"),L("Beim Start auf GitHub nach neuen Versionen suchen.","Check GitHub for new releases at startup."),Pick(new[]{L("Ein","On"),L("Aus","Off")},githubCheck?0:1,i=>{githubCheck=i==0;SavePrefs();ShowRelease();CheckRelease();}));
     Label("Release Notes");
-    Row(Branding.Version,L("• 7 neue Optionen für Explorer und Taskleiste\n• Kurze Erklärungen zu allen 40 Optimierungen\n• Bisherige Profile bleiben kompatibel","• 7 new Explorer and taskbar options\n• Short explanations for all 40 tweaks\n• Existing profiles remain compatible"));
+    Row(Branding.Version,L("• Kategorien unter Optimieren auf- und zuklappen\n• Optionen nach Namen und Erklärung durchsuchen\n• Hinweis auf neue Ashbyte-Versionen bei GitHub","• Expand and collapse tweak categories\n• Search tweak names and descriptions\n• Get notified of new Ashbyte releases on GitHub"));
     Label(L("Über","About"));Row(Branding.Name,Branding.Version+"   ·   © "+Branding.Author);
 }
 
@@ -431,7 +432,7 @@ void TestStyles(){
             SavePrefs();styleIndex=-1;LoadPrefs();
             if(styleIndex!=i||dark!=(m==1))throw new Exception("Saved style");
             if(m==0&&i==3)Capture("LightStyle.png");
-            if(m==1&&i==1)Capture("DarkStyle.png");
+            if(m==1&&i==1){scroll.ScrollToEnd();UpdateLayout();Capture("DarkStyle.png");scroll.ScrollToTop();}
         }
         Switch(false);UpdateLayout();
     }
@@ -643,7 +644,7 @@ foreach(var invalid in new[]{"AshbyteProfile/1\n"+defs.Length,"AshbyteProfile/1\
 File.WriteAllText(file,invalid);try{w.LoadFrom(file);throw new Exception("Rejected profile");}catch(InvalidDataException){}
 if(!w.Selected().SequenceEqual(new[]{4,8,9,20}))throw new Exception("Selection changed");}
 w.Page(0);w.Page(1);w.UpdateLayout();w.Capture("Profile.png");
-w.Switch(false);w.UpdateLayout();CheckFrame(w,true);w.Capture("ProfileDark.png");w.scroll.ScrollToEnd();w.UpdateLayout();w.Capture("More.png");w.Switch(true);
+w.Switch(false);w.UpdateLayout();CheckFrame(w,true);w.Capture("ProfileDark.png");w.CheckSearch();w.TestRelease();w.scroll.ScrollToEnd();w.UpdateLayout();w.Capture("More.png");w.Switch(true);
 for(int j=0;j<defs.Length;j++){if(String.IsNullOrWhiteSpace(Explain(j))||!(w.checks[j].Content is StackPanel))throw new Exception("Descriptions");}
 if(w.Selected().Length!=4||!w.applyButton.IsEnabled)throw new Exception("Switch");
 w.Switch(true);w.Switch(false);simulateFailure=true;w.Preview();if(w.current!=1||History().Length!=0)throw new Exception("Protection");simulateFailure=false;
@@ -664,11 +665,11 @@ b.Template=(ControlTemplate)XamlReader.Parse(@"<ControlTemplate xmlns='http://sc
 b.Click+=(o,e)=>{try{action();}catch(Exception x){if(test)throw;Info(x.Message);}};return b;}
 StackPanel body=new StackPanel(),nav=new StackPanel();ScrollViewer scroll=new ScrollViewer();List<B> tabs=new List<B>();
 static string[] pages{get{return new string[]{L("Übersicht","Overview"),L("Optimieren","Tweaks"),L("Dienste","Services"),L("Apps & Speicher","Apps & storage"),L("Software","Software"),L("Diagnose","Diagnostics"),L("Verlauf","History"),L("Energie & Prozesse","Power & processes"),L("Einstellungen","Settings"),L("WinGet-Updates","WinGet updates")};}}
-Ashbyte(){Loaded+=(o,e)=>{if(autoCheck&&!test)Scan();};Closed+=(o,e)=>closed=true;AttachFrame(this);Closing+=(o,e)=>{if(busy){e.Cancel=true;Info(L("Bitte Auftrag anhalten und laufendes Paket abwarten.","Stop the queue and wait for the current package to finish."));}};Build();}
+Ashbyte(){Loaded+=(o,e)=>{if(autoCheck&&!test)Scan();CheckRelease();};Closed+=(o,e)=>closed=true;AttachFrame(this);Closing+=(o,e)=>{if(busy){e.Cancel=true;Info(L("Bitte Auftrag anhalten und laufendes Paket abwarten.","Stop the queue and wait for the current package to finish."));}};Build();}
 void Build(){UpdateFrame(this);Icon=Branding.AppIcon;Title=Branding.Title;if(!IsLoaded){Width=1100;Height=820;}MinWidth=900;MinHeight=590;WindowStartupLocation=WindowStartupLocation.CenterScreen;Background=C("F6F7F9");FontFamily=new FontFamily("Segoe UI");FontSize=14;
 var grid=new DockPanel{Background=Background};Content=grid;var side=new Border{Background=C("E9EDF2"),Padding=new Thickness(16,18,16,16),Width=208,Child=nav};var rail=new DockPanel();side.Child=rail;var credit=new StackPanel{Margin=new Thickness(10,12,0,0)};credit.Children.Add(T("© "+Branding.Author,12,"58657A"));credit.Children.Add(T(Branding.Version,11,"58657A"));DockPanel.SetDock(credit,Dock.Bottom);rail.Children.Add(credit);gear=Btn("",()=>Page(8));var symbol=T("\uE713",19);symbol.FontFamily=new FontFamily("Segoe MDL2 Assets");symbol.Margin=new Thickness(0);gear.Content=symbol;gear.ToolTip=pages[8];gear.HorizontalAlignment=HorizontalAlignment.Left;gear.Padding=new Thickness(10);System.Windows.Automation.AutomationProperties.SetName(gear,pages[8]);DockPanel.SetDock(gear,Dock.Bottom);rail.Children.Add(gear);rail.Children.Add(new ScrollViewer{Content=nav,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});grid.Children.Add(side);
 var top=new DockPanel{Margin=new Thickness(25,12,24,0)};DockPanel.SetDock(top,Dock.Top);grid.Children.Add(top);
-protection=T(State(),13,"586579");protection.VerticalAlignment=VerticalAlignment.Center;top.Children.Add(protection);
+protection=T(State(),13,"586579");protection.VerticalAlignment=VerticalAlignment.Center;releaseHint=Btn("",()=>Run("https://github.com/Aschefn/Ashbyte/releases/latest"),true);DockPanel.SetDock(releaseHint,Dock.Right);top.Children.Add(releaseHint);ShowRelease();top.Children.Add(protection);
 nav.Children.Add(Branding.Logo(dark));
 for(int j=0;j<8;j++){int i=j;var b=Btn(pages[i],()=>Page(i));tabs.Add(b);nav.Children.Add(b);}
 footer=new Border{Background=C("FFFFFF"),Padding=new Thickness(18,12,18,12),BorderThickness=new Thickness(0,1,0,0),BorderBrush=C("DFE3EA")};DockPanel.SetDock(footer,Dock.Bottom);grid.Children.Add(footer);scroll.Content=body;scroll.VerticalScrollBarVisibility=ScrollBarVisibility.Auto;grid.Children.Add(scroll);body.Margin=new Thickness(25,20,25,24);Page(0);}
@@ -685,7 +686,7 @@ B applyButton;
 string profileName="";
 bool selecting;
 void RefreshChoice(){
-int count=Selected().Length;
+foreach(var section in sections)RenderSection(section);int count=Selected().Length;
 summary.Text=(profileName==""?"":profileName+"   ·   ")+count+L(" ausgewählt"," selected");
 applyButton.IsEnabled=count>0;
 applyButton.Opacity=count>0?1:.55;}
@@ -723,7 +724,128 @@ if(dlg.ShowDialog(this)==true)SaveTo(dlg.FileName);}
 void OpenProfile(){
 var dlg=new OpenFileDialog{Title=L("Profil laden","Load profile"),Filter=Branding.Name+" (*.ashbyte)|*.ashbyte|"+L("Ältere Profile","Legacy profiles")+" (*.txt)|*.txt",CheckFileExists=true};
 if(dlg.ShowDialog(this)==true)LoadFrom(dlg.FileName);}
-void Tune(){
+class Section {
+    internal string Title;
+    internal B Toggle;
+    internal StackPanel Items=new StackPanel();
+    internal List<int> Ids=new List<int>();
+    internal bool Open;
+}
+readonly List<Section> sections=new List<Section>();
+TextBox findTweak;
+TextBlock matches;
+void AddSearch(){
+    sections.Clear();
+    var line=new DockPanel{Margin=new Thickness(0,0,0,10)};
+    var caption=T(L("Suche","Search"));caption.VerticalAlignment=VerticalAlignment.Center;
+    caption.Margin=new Thickness(0,0,14,0);line.Children.Add(caption);
+    var clear=Btn("×",()=>{findTweak.Clear();findTweak.Focus();});
+    clear.ToolTip=L("Suche löschen","Clear search");DockPanel.SetDock(clear,Dock.Right);line.Children.Add(clear);
+    matches=T("",13,"586579");matches.VerticalAlignment=VerticalAlignment.Center;
+    matches.Margin=new Thickness(12,0,9,0);DockPanel.SetDock(matches,Dock.Right);line.Children.Add(matches);
+    findTweak=new TextBox{FontSize=14,Padding=new Thickness(9,6,9,6),Background=C("FFFFFF"),Foreground=C("202732"),BorderBrush=C("CAD6E9"),VerticalAlignment=VerticalAlignment.Center};
+    System.Windows.Automation.AutomationProperties.SetName(findTweak,L("Optimierungen suchen","Search tweaks"));
+    findTweak.TextChanged+=(o,e)=>FilterTweaks();
+    findTweak.KeyDown+=(o,e)=>{if(e.Key==System.Windows.Input.Key.Escape)findTweak.Clear();};
+    line.Children.Add(findTweak);body.Children.Add(line);
+}
+void SectionStart(string title){
+    var s=new Section{Title=title};
+    s.Toggle=Btn("",()=>{s.Open=!s.Open;RenderSection(s);});
+    s.Toggle.Margin=new Thickness(0,3,0,3);
+    s.Toggle.Padding=new Thickness(13,10,13,10);
+    sections.Add(s);body.Children.Add(s.Toggle);body.Children.Add(s.Items);
+}
+void RenderSection(Section s){
+    int shown=s.Ids.Count(i=>checks[i].Visibility==Visibility.Visible);
+    int selected=s.Ids.Count(i=>checks[i].IsChecked==true);
+    s.Toggle.Visibility=shown>0?Visibility.Visible:Visibility.Collapsed;
+    s.Items.Visibility=s.Open&&shown>0?Visibility.Visible:Visibility.Collapsed;
+    var row=new DockPanel();
+    var count=T((selected>0?selected+L(" gewählt"," selected")+"   ·   ":"")+shown,13,selected>0?"2554A4":"586579");
+    count.Margin=new Thickness(0);DockPanel.SetDock(count,Dock.Right);row.Children.Add(count);
+    var head=T((s.Open?"⌄    ":"›    ")+s.Title,14);head.Margin=new Thickness(0);head.FontWeight=FontWeights.SemiBold;
+    row.Children.Add(head);s.Toggle.Content=row;
+    System.Windows.Automation.AutomationProperties.SetName(s.Toggle,s.Title+(s.Open?L(", geöffnet",", expanded"):L(", geschlossen",", collapsed")));
+}
+HashSet<string> beforeFilter;
+void FilterTweaks(){
+    var words=findTweak.Text.Split((char[])null,StringSplitOptions.RemoveEmptyEntries);
+    if(words.Length>0&&beforeFilter==null)beforeFilter=new HashSet<string>(sections.Where(s=>s.Open).Select(s=>s.Title));
+    int total=0;
+    foreach(var s in sections){
+        foreach(int i in s.Ids){
+            string hay=s.Title+" "+D(i)[0]+" "+Explain(i)+" "+D(i)[2];
+            bool hit=words.All(w=>hay.IndexOf(w,StringComparison.CurrentCultureIgnoreCase)>=0);
+            checks[i].Visibility=hit?Visibility.Visible:Visibility.Collapsed;
+            if(hit)total++;
+        }
+        if(words.Length>0)s.Open=true;
+        else if(beforeFilter!=null)s.Open=beforeFilter.Contains(s.Title);
+        RenderSection(s);
+    }
+    if(words.Length==0)beforeFilter=null;
+    matches.Text=total==0?L("Keine Treffer","No matches"):total+" / "+defs.Length;
+}
+void CheckSearch(){
+    if(sections.Count!=6||sections.Sum(s=>s.Ids.Count)!=40)throw new Exception("Groups");
+    var old=Selected();
+    sections[1].Toggle.RaiseEvent(new RoutedEventArgs(B.ClickEvent));
+    findTweak.Text="werbe-ID";
+    if(checks[10].Visibility!=Visibility.Visible||checks.Values.Count(b=>b.Visibility==Visibility.Visible)!=1)throw new Exception("filter");
+    findTweak.Text="keinTreffer123";
+    if(sections.Any(s=>s.Toggle.Visibility==Visibility.Visible))throw new Exception("empty");
+    findTweak.Clear();
+    if(!sections[1].Open||!Selected().SequenceEqual(old))throw new Exception("restore search");
+    sections[1].Toggle.RaiseEvent(new RoutedEventArgs(B.ClickEvent));
+    findTweak.Text="Explorer";UpdateLayout();Capture("Search.png");findTweak.Clear();
+    sections.Last().Toggle.RaiseEvent(new RoutedEventArgs(B.ClickEvent));
+}
+static bool githubCheck=true;
+string newer="";
+B releaseHint;
+static string NewRelease(string json){
+    var obj=new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<Dictionary<string,object>>(json);
+    object tag;
+    if(obj==null||!obj.TryGetValue("tag_name",out tag)||!(tag is string))return "";
+    string value=(string)tag;
+    if(value.StartsWith("v"))value=value.Substring(1);
+    Version next;
+    if(!System.Text.RegularExpressions.Regex.IsMatch(value,@"^\d+\.\d+\.\d+$")||!Version.TryParse(value,out next))return "";
+    return next>new Version(Branding.Release)?next.ToString():"";
+}
+static string FetchRelease(){
+    System.Net.ServicePointManager.SecurityProtocol=System.Net.SecurityProtocolType.Tls12;
+    var req=(System.Net.HttpWebRequest)System.Net.WebRequest.Create("https://api.github.com/repos/Aschefn/Ashbyte/releases/latest");
+    req.UserAgent="Ashbyte/"+Branding.Release;
+    req.Timeout=10000;req.ReadWriteTimeout=10000;
+    using(var response=req.GetResponse())
+    using(var reader=new StreamReader(response.GetResponseStream()))return NewRelease(reader.ReadToEnd());
+}
+void ShowRelease(){
+    releaseHint.Visibility=githubCheck&&newer!=""?Visibility.Visible:Visibility.Collapsed;
+    releaseHint.Content="Ashbyte "+newer+L(" verfügbar ↗"," available ↗");
+}
+bool fetching;
+async void CheckRelease(){
+    if(fetching||!githubCheck||test||closed)return;
+    fetching=true;
+    try{newer=await System.Threading.Tasks.Task.Run(()=>FetchRelease());}
+    catch(System.Net.WebException){}
+    catch(Exception ex){Debug.WriteLine(ex.Message);}
+    finally{fetching=false;if(!closed)ShowRelease();}
+}
+void TestRelease(){
+    foreach(string tag in new[]{"v1.0.3","v"+Branding.Release,"v2.0.0-beta.1","invalid"})
+        if(NewRelease("{\"tag_name\":\""+tag+"\"}")!="")throw new Exception("old release");
+    newer=NewRelease("{\"tag_name\":\"v99.1.10\"}");ShowRelease();
+    if(newer!="99.1.10"||releaseHint.Visibility!=Visibility.Visible)throw new Exception("release");
+    githubCheck=false;ShowRelease();
+    if(releaseHint.Visibility!=Visibility.Collapsed)throw new Exception("off");
+    newer="";githubCheck=true;ShowRelease();
+}
+
+void Tune(){beforeFilter=null;AddSearch();
 int[] prior=Selected();string previous=profileName;
 var bar=new WrapPanel{Margin=new Thickness(0,0,0,12)};
 
@@ -743,7 +865,7 @@ checks.Clear();
 
 
 for(int i=0;i<defs.Length;i++){
-if(i==33)Label(L("Taskleiste und Explorer aufräumen","Simplify the taskbar and Explorer"));if(i==21)Label(L("Weitere Explorer- und Desktopoptionen","More Explorer and desktop settings"));if(i==0||i==8||i==10||i==17)Label(i==0?L("Explorer & Design","Explorer & appearance"):i==8?L("Gaming","Gaming"):i==10?L("Datenschutz","Privacy"):L("Eingabe & Bewegung","Input & motion"));
+if(i==33)SectionStart(L("Taskleiste und Explorer aufräumen","Simplify the taskbar and Explorer"));if(i==21)SectionStart(L("Weitere Explorer- und Desktopoptionen","More Explorer and desktop settings"));if(i==0||i==8||i==10||i==17)SectionStart(i==0?L("Explorer & Design","Explorer & appearance"):i==8?L("Gaming","Gaming"):i==10?L("Datenschutz","Privacy"):L("Eingabe & Bewegung","Input & motion"));
 var d=D(i);var box=new CheckBox{Foreground=C("222B39"),Content=d[0],Margin=new Thickness(10,9,0,9),ToolTip=@"HKCU\"+Key(i)+"\n"+d[2]+" → "+d[3]};
 try{if(Read(i)==d[3]){box.Content+=L("    ✓ gesetzt","    ✓ applied");box.Foreground=C("2554A4");}}catch{box.IsEnabled=false;box.Content+=L("   gesperrt","   locked");}
 var panel=new StackPanel();
@@ -753,8 +875,8 @@ var hint=T(Explain(i),12,"58657A");hint.Margin=new Thickness(0,3,0,0);panel.Chil
 box.HorizontalContentAlignment=HorizontalAlignment.Stretch;box.Content=panel;
 System.Windows.Automation.AutomationProperties.SetName(box,d[0]);
 System.Windows.Automation.AutomationProperties.SetHelpText(box,Explain(i));
-checks[i]=box;box.Checked+=boxChange;box.Unchecked+=boxChange;body.Children.Add(box);}
-Choose(previous,prior);}void boxChange(object sender,RoutedEventArgs e){if(!selecting){profileName="";RefreshChoice();}}
+checks[i]=box;box.Checked+=boxChange;box.Unchecked+=boxChange;sections.Last().Ids.Add(i);sections.Last().Items.Children.Add(box);}
+FilterTweaks();Choose(previous,prior);}void boxChange(object sender,RoutedEventArgs e){if(!selecting){profileName="";RefreshChoice();}}
 void Preview(){
 var ids=Selected().Where(i=>Read(i)!=D(i)[3]).ToArray();if(ids.Length==0){Info(L("Keine offenen Änderungen ausgewählt.","No pending changes selected."));return;}
 if(Ask(string.Join("\n",ids.Select(i=>D(i)[0]+"   "+Read(i)+" → "+D(i)[3]))+L("\n\n– bedeutet nicht gesetzt. Werte sichern und übernehmen?\nManche Änderungen erfordern eine erneute Anmeldung.","\n\nA dash means unset. Back up and apply these values?\nSome changes require signing out."))){if(Apply(ids))Page(6);}}
