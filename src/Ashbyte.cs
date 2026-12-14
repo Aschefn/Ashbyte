@@ -190,10 +190,49 @@ void Settings(){
     Label(L("Aktualisierungen","Updates"));
     Row(L("WinGet beim Start prüfen","Check for updates at startup"),L("Ergebnisse für installierte Programme erscheinen unter Software. Ashbyte ist ausgeschlossen.","Results for installed apps appear under Software. Ashbyte is excluded."),Pick(new[]{L("Ein","On"),L("Aus","Off")},autoCheck?0:1,i=>{autoCheck=i==0;SavePrefs();}));
 
-    Row(L("Ashbyte-Updates","Ashbyte updates"),L("Beim Start auf GitHub nach neuen Versionen suchen.","Check GitHub for new releases at startup."),Pick(new[]{L("Ein","On"),L("Aus","Off")},githubCheck?0:1,i=>{githubCheck=i==0;SavePrefs();ShowRelease();CheckRelease();}));
     Label("Release Notes");
-    Row(Branding.Version,L("• Kategorien unter Optimieren auf- und zuklappen\n• Optionen nach Namen und Erklärung durchsuchen\n• Hinweis auf neue Ashbyte-Versionen bei GitHub","• Expand and collapse tweak categories\n• Search tweak names and descriptions\n• Get notified of new Ashbyte releases on GitHub"));
+        Row(L("Ashbyte-Updates","Ashbyte updates"),L("Beim Start auf GitHub nach neuen Versionen suchen.","Check GitHub for new releases at startup."),Pick(new[]{L("Ein","On"),L("Aus","Off")},githubCheck?0:1,i=>{githubCheck=i==0;SavePrefs();ShowRelease();CheckRelease();}));
+var history=new StackPanel();
+    notes.Clear();
+    AddRelease(history,"1.3.0",L("Alle Reiter gemeinsam anwenden","Apply across tabs"),L("Eine Übersicht für Registry, Dienste, Aufgaben und Apps. Ein Wiederherstellungspunkt vor dem Start.","One review for registry, services, tasks and apps. One restore point before starting."));AddRelease(history,"1.2.0",L("Vorlagen zum Optimieren hinzugefügt","Added optimization presets"),L("Vorlage wählen, Häkchen prüfen und bei Bedarf anpassen.","Choose a preset, review the checkboxes and adjust them as needed."));
+    AddRelease(history,"1.1.0",L("Aufklappbarer Versionsverlauf","Expandable release history"),L("Alle dokumentierten Ausgaben seit der ersten Beta sind in den Einstellungen zusammengefasst.","Settings now lists every documented release since the first beta."),L("Klicke auf eine Version, um die Änderungen ein- oder auszublenden.","Select a version to show or hide its changes."));
+    AddRelease(history,"1.0.8",L("Kompaktere Ansicht","Compact layout"),L("Kleinere Schrift und weniger Abstand schaffen mehr Platz für die Optionen unter „Optimieren“.","Smaller text and tighter spacing show more options in Tweaks."),L("Fahre mit der Maus über eine Option oder aktiviere „Erklärungen anzeigen“.","Hover over an option or enable “Show descriptions”."));
+    AddRelease(history,"1.0.7",L("Mehrfachauswahl","Batch actions"),L("Markiere mehrere Dienste, geplante Aufgaben oder Windows-Apps im selben Reiter.","Select multiple services, scheduled tasks or Windows apps in the same tab."),L("Prüfe die Liste vor dem Anwenden. Anschließend siehst du das Ergebnis für jeden Eintrag.","Review the selection before applying it and see the result for each item."));
+    AddRelease(history,"1.0.6",L("Sechs Reiter unter „Optimieren“","Six tabs in Tweaks"),L("Registry, Dienste, geplante Aufgaben, Windows-Apps, Sonstiges und Werkzeuge sind getrennt erreichbar.","Registry, services, tasks, apps, miscellaneous settings and tools now have separate tabs."),L("Die Duplikatsuche vergleicht Downloads nach Inhalt und löscht keine Dateien.","The duplicate finder compares downloads by content without deleting files."));
+    AddRelease(history,"1.0.5",L("Lokale Testversion mit 63 Optionen","Local edition with 63 options"),L("23 neue Profiloptionen ergänzen Desktop, Taskleiste, Tastatur, Region, Explorer und Diagnose.","23 new profile options cover desktop, taskbar, keyboard, region, Explorer and diagnostics."),L("Die lokale Ausgabe hat einen eigenen Installationsordner und prüft GitHub nicht auf Updates.","The local edition installs separately and does not check GitHub for updates."));
+    AddRelease(history,"1.0.4",L("Suche und Kategorien","Search and categories"),L("Die Suche durchsucht auch Erklärungen und öffnet passende Kategorien. Esc stellt die vorherige Ansicht wieder her.","Search includes descriptions and expands matching categories. Esc restores the previous view."),L("Die öffentliche Ausgabe informiert auf Wunsch über neue Ashbyte-Versionen auf GitHub.","The public edition can notify you of new Ashbyte releases on GitHub."));
+    AddRelease(history,"1.0.3",L("Sieben neue Optimierungen","Seven new tweaks"),L("Weitere Optionen für Explorer und Taskleiste bringen die Auswahl auf 40 Einstellungen.","More Explorer and taskbar controls bring the total to 40 settings."),L("Alle Optionen erhalten kurze Erklärungen. Die Release Notes erscheinen erstmals in den Einstellungen.","Each option gets a short description. Release notes are now available in Settings."));
+    AddRelease(history,"1.0.2",L("Installer im ZIP-Archiv","Installer included in ZIP"),L("Ashbyte-Setup.exe liegt direkt im Hauptordner des entpackten GitHub-Archivs.","Ashbyte-Setup.exe is now at the top level of the extracted GitHub archive."),L("Die überarbeitete Anleitung zeigt Optimierungen und Profile. WinGet ist als Zusatzfunktion beschrieben.","The updated guide focuses on tweaks and profiles and explains optional WinGet features."));
+    AddRelease(history,"1.0.0-beta.1",L("Erste öffentliche Beta","First public beta"),L("33 Windows-Einstellungen, speicherbare Profile und ein geprüfter Wiederherstellungspunkt vor Optimierungen.","33 Windows settings, reusable profiles and a verified restore point before applying tweaks."),L("108 Programme im WinGet-Katalog, sechs Farbstile und eine deutsche und englische Oberfläche.","108 apps in the WinGet catalog, six color styles and a German and English interface."));
+    body.Children.Add(history);
     Label(L("Über","About"));Row(Branding.Name,Branding.Version+"   ·   © "+Branding.Author);
+}
+readonly List<Expander> notes=new List<Expander>();
+void AddRelease(StackPanel history,string version,string title,params string[] changes){
+    bool latest=version==Branding.Release;
+    var heading=new StackPanel{Orientation=Orientation.Horizontal};
+    var number=T(version.Replace("-beta.1"," Beta 1"),12,latest?"2554A4":"586579");
+    number.Width=104;number.FontWeight=FontWeights.SemiBold;heading.Children.Add(number);
+    heading.Children.Add(T(title,12));
+    var lines=new StackPanel{Margin=new Thickness(25,1,14,7)};
+    foreach(var change in changes){
+        var line=new DockPanel();
+        line.Children.Add(T("•   ",12,"2554A4"));line.Children.Add(T(change,12,"586579"));
+        lines.Children.Add(line);
+    }
+    var item=new Expander{Header=heading,Content=lines,IsExpanded=latest,Background=C("FFFFFF"),Foreground=C("202732"),Margin=new Thickness(0,1,0,1),Padding=new Thickness(7,0,7,0),Tag=version};
+    System.Windows.Automation.AutomationProperties.SetName(item,number.Text+" "+title);
+    notes.Add(item);history.Children.Add(item);
+}
+void CheckNotes(){
+    if(notes.Count!=11||(string)notes[0].Tag!=Branding.Release||!notes[0].IsExpanded||notes.Skip(1).Any(x=>x.IsExpanded))throw new Exception("Release history");
+    foreach(var item in notes){
+        item.IsExpanded=true;UpdateLayout();
+        if(((StackPanel)item.Content).ActualHeight<20)throw new Exception("Release details");
+        item.IsExpanded=false;UpdateLayout();
+    }
+    if(notes.Any(x=>x.IsExpanded))throw new Exception("Collapse");
+    notes[0].IsExpanded=true;UpdateLayout();
 }
 
 const int DarkFrame=20, CaptionColor=35, CaptionText=36;
@@ -436,7 +475,10 @@ void TestStyles(){
         }
         Switch(false);UpdateLayout();
     }
-    Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,new Action(()=>{}));stylePicker.SelectedIndex=0;UpdateLayout();Page(0);
+    Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,new Action(()=>{}));stylePicker.SelectedIndex=0;UpdateLayout();
+    Switch(false);UpdateLayout();CheckNotes();scroll.ScrollToEnd();UpdateLayout();Capture("NotesDE.png");
+    Switch(true);UpdateLayout();CheckNotes();scroll.ScrollToEnd();UpdateLayout();Capture("NotesEN.png");
+    Switch(true);Switch(false);UpdateLayout();Page(0);
 }
 
 
@@ -480,6 +522,29 @@ case "Hinweise von Synchronisierungsdiensten ausblenden":return "Hide sync provi
 case "Infofenster für Dateien und Ordner abschalten":return "Disable file and folder tooltips";
 case "App-Symbole auf Vorschaubildern ausblenden":return "Hide app icons on thumbnails";
 case "Dateivorschau im Vorschaubereich deaktivieren":return "Disable preview handlers in the preview pane";
+case "Dieser PC auf dem Desktop":return "This PC on the desktop";
+case "Netzwerk auf dem Desktop":return "Network on the desktop";
+case "Benutzerordner auf dem Desktop":return "User folder on the desktop";
+case "Systemsteuerung auf dem Desktop":return "Control Panel on the desktop";
+case "Klassischer vertikaler Symbolabstand":return "Classic vertical icon spacing";
+case "Taskleiste fixieren (Windows 10)":return "Lock the taskbar (Windows 10)";
+case "Alle Infobereichssymbole zeigen (Windows 10)":return "Show all tray icons (Windows 10)";
+case "Taskleistenvorschau um 10 Sekunden verzögern":return "Delay taskbar previews by 10 seconds";
+case "Einrastfunktion per Umschalttaste deaktivieren":return "Disable the Sticky Keys shortcut";
+case "Filtertasten per Umschalttaste deaktivieren":return "Disable the Filter Keys shortcut";
+case "Zugriffstasten unterstreichen":return "Underline access keys";
+case "Metrische Maßeinheiten":return "Metric measurements";
+case "Kurze Uhrzeit im 24-Stunden-Format":return "24-hour short time";
+case "Lange Uhrzeit im 24-Stunden-Format":return "24-hour long time";
+case "Geschützte Systemdateien einblenden":return "Show protected operating system files";
+case "NTFS-Farbmarkierungen ausschalten":return "Disable NTFS color coding";
+case "Klassische Symbolansicht der Systemsteuerung":return "Classic Control Panel icon view";
+case "Dateiverlauf für Zuletzt verwendet abschalten":return "Stop recording recent documents";
+case "Explorer-Suchverlauf abschalten":return "Disable Explorer search history";
+case "Vorgängerversionen für lokale Dateien ausblenden":return "Hide local previous versions";
+case "Personalisierte Tipps aus Diagnosedaten abschalten":return "Disable tailored experiences";
+case "Windows-Fehlerdialoge ausblenden":return "Hide Windows error reporting dialogs";
+case "Windows-Fehlerberichte deaktivieren":return "Disable Windows error reporting";
 case "Webbrowser":return "Browsers";
 case "Kommunikation":return "Communication";
 case "Musik und Video":return "Music and video";
@@ -544,7 +609,30 @@ static string[] defs={
 @"Hinweise von Synchronisierungsdiensten ausblenden|Explorer\Advanced|ShowSyncProviderNotifications|0",
 @"Infofenster für Dateien und Ordner abschalten|Explorer\Advanced|ShowInfoTip|0",
 @"App-Symbole auf Vorschaubildern ausblenden|Explorer\Advanced|ShowTypeOverlay|0",
-@"Dateivorschau im Vorschaubereich deaktivieren|Explorer\Advanced|ShowPreviewHandlers|0"};
+@"Dateivorschau im Vorschaubereich deaktivieren|Explorer\Advanced|ShowPreviewHandlers|0",
+@"Dieser PC auf dem Desktop|Explorer\HideDesktopIcons\NewStartPanel|{20D04FE0-3AEA-1069-A2D8-08002B30309D}|0",
+@"Netzwerk auf dem Desktop|Explorer\HideDesktopIcons\NewStartPanel|{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}|0",
+@"Benutzerordner auf dem Desktop|Explorer\HideDesktopIcons\NewStartPanel|{59031a47-3f72-44a7-89c5-5595fe6b30ee}|0",
+@"Systemsteuerung auf dem Desktop|Explorer\HideDesktopIcons\NewStartPanel|{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}|0",
+@"Klassischer vertikaler Symbolabstand|@Desktop\WindowMetrics|IconVerticalSpacing|-1125",
+@"Taskleiste fixieren (Windows 10)|Explorer\Advanced|TaskbarSizeMove|0",
+@"Alle Infobereichssymbole zeigen (Windows 10)|Explorer|EnableAutoTray|0",
+@"Taskleistenvorschau um 10 Sekunden verzögern|Explorer\Advanced|ExtendedUIHoverTime|10000",
+@"Einrastfunktion per Umschalttaste deaktivieren|@Accessibility\StickyKeys|Flags|hotkey",
+@"Filtertasten per Umschalttaste deaktivieren|@Accessibility\Keyboard Response|Flags|hotkey",
+@"Zugriffstasten unterstreichen|@Accessibility\Keyboard Preference|On|1",
+@"Metrische Maßeinheiten|@International|iMeasure|0",
+@"Kurze Uhrzeit im 24-Stunden-Format|@International|sShortTime|HH:mm",
+@"Lange Uhrzeit im 24-Stunden-Format|@International|sTimeFormat|HH:mm:ss",
+@"Geschützte Systemdateien einblenden|Explorer\Advanced|ShowSuperHidden|1",
+@"NTFS-Farbmarkierungen ausschalten|Explorer\Advanced|ShowCompColor|0",
+@"Klassische Symbolansicht der Systemsteuerung|Explorer\ControlPanel|StartupPage|1",
+@"Dateiverlauf für Zuletzt verwendet abschalten|Policies\Explorer|NoRecentDocsHistory|1",
+@"Explorer-Suchverlauf abschalten|%Microsoft\Windows\Explorer|DisableSearchBoxSuggestions|1",
+@"Vorgängerversionen für lokale Dateien ausblenden|%Microsoft\PreviousVersions|DisableLocalPage|1",
+@"Personalisierte Tipps aus Diagnosedaten abschalten|Privacy|TailoredExperiencesWithDiagnosticDataEnabled|0",
+@"Windows-Fehlerdialoge ausblenden|!Windows Error Reporting|DontShowUI|1",
+@"Windows-Fehlerberichte deaktivieren|!Windows Error Reporting|Disabled|1"};
 static string Explain(int i){
 switch(i){
 case 0:return L("Zeigt Endungen wie .pdf und .exe, damit du den Dateityp erkennst.","Shows extensions such as .pdf and .exe so you can identify file types.");
@@ -586,16 +674,49 @@ case 35:return L("Entfernt automatisch vorgeschlagene Ordner. Angeheftete Ordner
 case 36:return L("Unterdrückt Hinweise von Synchronisierungsdiensten im Explorer. Die Synchronisierung läuft weiter.","Hides sync provider notices in Explorer. File syncing continues.");
 case 37:return L("Verhindert, dass Dateidetails beim Zeigen auf ein Element eingeblendet werden.","Stops file details popping up when you hover over an item.");
 case 38:return L("Entfernt das kleine App-Symbol auf Miniaturansichten. Vorschaubilder bleiben erhalten.","Removes the small app icon on thumbnails without disabling thumbnails.");
+case 40:return L("Zeigt das Systemobjekt mit Laufwerken und Geräten.","Shows drives and devices through the This PC icon.");
+case 41:return L("Öffnet die Netzwerkansicht, ohne die Netzwerkerkennung einzuschalten.","Opens Network without enabling network discovery.");
+case 42:return L("Zeigt dein Profil mit Dokumenten und Downloads.","Shows your profile with Documents and Downloads.");
+case 43:return L("Öffnet die klassische Systemsteuerung über ein Desktop-Symbol.","Adds a desktop icon for Control Panel.");
+case 44:return L("Setzt das vertikale Desktop-Raster auf den Standardwert. Symbole können sich verschieben.","Resets vertical desktop spacing. Icons may move.");
+case 45:return L("Verhindert versehentliches Verschieben und Vergrößern der klassischen Taskleiste.","Prevents moving or resizing the classic taskbar.");
+case 46:return L("Blendet Symbole neben der Uhr ein, auch wenn dort weniger Platz bleibt.","Shows tray icons beside the clock, using more space.");
+case 47:return L("Verzögert die Miniaturen beim Zeigen auf ein App-Symbol. Neuere Builds können das ignorieren.","Delays thumbnail previews on hover. Newer builds may ignore this.");
+case 48:return L("Fünfmal Umschalt löst die Einrastfunktion nicht mehr aus. Andere Optionen bleiben erhalten.","Pressing Shift five times no longer triggers Sticky Keys. Other settings are preserved.");
+case 49:return L("Acht Sekunden rechte Umschalttaste aktivieren die Filtertasten nicht mehr.","Holding right Shift for eight seconds no longer triggers Filter Keys.");
+case 50:return L("Zeigt in unterstützten Menüs die Buchstaben für Tastenkürzel dauerhaft an.","Always shows keyboard shortcut underlines in supported menus.");
+case 51:return L("Verwendet in kompatiblen Programmen Zentimeter statt Zoll.","Uses centimetres instead of inches in compatible apps.");
+case 52:return L("Zeigt zum Beispiel 18:05. Dein Datumsformat bleibt erhalten.","Shows 18:05, for example. Keeps your current date format.");
+case 53:return L("Zeigt die Uhrzeit mit Sekunden, zum Beispiel 18:05:30.","Shows time including seconds, for example 18:05:30.");
+case 54:return L("Zusätzlich „Versteckte Dateien anzeigen“ wählen. Systemdateien nicht verschieben oder löschen.","Also select Show hidden files. Do not move or delete system files.");
+case 55:return L("Entfernt die Farbmarkierung komprimierter und verschlüsselter Dateien. Die Dateien bleiben sichtbar.","Removes color coding for compressed and encrypted files. Files remain visible.");
+case 56:return L("Öffnet die Systemsteuerung mit Symbolen statt Kategorien, sofern Windows dies unterstützt.","Opens Control Panel in icon view on supported builds.");
+case 57:return L("Unterbindet neue Einträge in der Windows-Dokumentliste. Eigene Office-Listen können bleiben.","Stops additions to Windows recent documents. Office may maintain its own history.");
+case 58:return L("Unterdrückt frühere Suchbegriffe. Auf manchen Builds entfallen auch Bing-Vorschläge.","Hides previous queries. Some builds also suppress Bing suggestions.");
+case 59:return L("Blendet den Zugriff in den Eigenschaften aus. Bestehende Sicherungen bleiben erhalten.","Hides access in file properties without deleting backups.");
+case 60:return L("Begrenzt personalisierte Empfehlungen. Erforderliche Diagnosedaten bleiben aktiv.","Limits personalized suggestions. Required diagnostic data is unaffected.");
+case 61:return L("Unterdrückt Windows-Fehlerberichte als Dialog. Eigene App-Meldungen sind davon ausgenommen.","Hides Windows error reporting dialogs. Apps may still show their own messages.");
+case 62:return L("Schaltet Windows-Fehlerberichte für dein Konto aus. Das kann die Fehlersuche erschweren.","Disables Windows error reports for your account. Troubleshooting can become harder.");
 case 39:return L("Der Explorer zeigt im Vorschaufenster keine Inhalte wie PDF-Seiten mehr an.","Stops preview handlers displaying file contents in the Explorer preview pane.");
 default:throw new ArgumentOutOfRangeException("i");}}
 static string[] D(int i){var d=defs[i].Split('|');d[0]=Translate(d[0]);return d;}
-static string Key(int i){string k=D(i)[1];return (k.StartsWith("@")?"":root)+(k.StartsWith("@")?@"Control Panel\"+k.Substring(1):@"Microsoft\"+(k.StartsWith("#")?k.Substring(1):@"Windows\"+(k.StartsWith("!")?k.Substring(1):@"CurrentVersion\"+k)));}
+static string Key(int i){string k=D(i)[1];if(k.StartsWith("%"))return @"Software\Policies\"+k.Substring(1);return (k.StartsWith("@")?"":root)+(k.StartsWith("@")?@"Control Panel\"+k.Substring(1):@"Microsoft\"+(k.StartsWith("#")?k.Substring(1):@"Windows\"+(k.StartsWith("!")?k.Substring(1):@"CurrentVersion\"+k)));}
 static Dictionary<int,string> mock=new Dictionary<int,string>(); static string Read(int i){if(test)return mock.ContainsKey(i)?mock[i]:"-";
 using(var k=Registry.CurrentUser.OpenSubKey(Key(i))){
 string n=D(i)[2];object v=k==null?null:k.GetValue(n,null,RegistryValueOptions.DoNotExpandEnvironmentNames);
 if(v==null)return "-";
+if(TimeValue(i)&&k.GetValueKind(n)==RegistryValueKind.String && v.ToString()!="-" && v.ToString().IndexOfAny(new[]{(char)10,(char)13,(char)124})<0)return v.ToString();
 if(k.GetValueKind(n)!=(Str(i)?RegistryValueKind.String:RegistryValueKind.DWord)||!System.Text.RegularExpressions.Regex.IsMatch(v.ToString(),@"^-?\d+$"))throw new Exception(L("Unbekannter Wert bei ","Unexpected value for ")+D(i)[0]);
 return v.ToString();}}
+static string Goal(int i,string current){
+    var d=D(i);
+    if(d[3]!="hotkey")return d[3];
+    int flags;
+    if(current=="-"){if(!test)throw new InvalidOperationException("Windows flags missing");current="126";}
+    if(!int.TryParse(current,out flags)||flags<0)throw new InvalidDataException();
+    return (flags & ~4).ToString();
+}
+static bool TimeValue(int i){return D(i)[2]=="sShortTime"||D(i)[2]=="sTimeFormat";}
 static bool Str(int i){return D(i)[1].StartsWith("@");}
 static void Put(int i,string v){if(test){mock[i]=v;return;}
 using(var k=Registry.CurrentUser.CreateSubKey(Key(i))){
@@ -604,18 +725,30 @@ if(v=="-")k.DeleteValue(D(i)[2],false);else k.SetValue(D(i)[2],Str(i)?(object)v:
 
 if(Read(i)!=v)throw new Exception(L("Prüfung fehlgeschlagen: ","Verification failed: ")+D(i)[0]);}
 static string[] History(){return Directory.GetFiles(home,"*.undo").OrderByDescending(x=>x).ToArray();}
-static bool Apply(int[] ids){if(!Protect(true))return false;
-var lines=ids.Select(i=>i+"|"+Read(i)+"|"+D(i)[3]).ToArray();
+static void CheckWritable(int i){
+    string path=Key(i);
+    while(path.Length>0){
+        using(var key=Registry.CurrentUser.OpenSubKey(path)){
+            if(key!=null){using(var writable=Registry.CurrentUser.OpenSubKey(path,true)){
+                if(writable==null)throw new UnauthorizedAccessException(D(i)[0]);return;}}
+        }
+        int cut=path.LastIndexOf((char)92);if(cut<0)break;path=path.Substring(0,cut);
+    }
+    throw new UnauthorizedAccessException(D(i)[0]);
+}
+static bool Apply(int[] ids,string[] snapshot=null,string[] before=null){if(!test)foreach(int id in ids)CheckWritable(id);
+if(!Protect(true))return false;
+return WriteChanges(ids,snapshot,before);} static bool WriteChanges(int[] ids,string[] snapshot,string[] before){var lines=ids.Select(i=>{string old=Read(i);if(before!=null&&old!=before[i])throw new Exception(L("Extern geändert","Changed externally"));return i+"|"+old+"|"+(snapshot==null?Goal(i,old):snapshot[i]);}).ToArray();
 string p=Path.Combine(home,DateTime.UtcNow.Ticks+".undo");
 File.WriteAllLines(p+".tmp",lines);File.Move(p+".tmp",p);
-foreach(int i in ids)Put(i,D(i)[3]);return true;}
+foreach(string line in lines){var fields=line.Split((char)124);int index=int.Parse(fields[0]);if(Read(index)!=fields[1])throw new Exception(L("Extern geändert","Changed externally"));Put(index,fields[2]);}return true;}
 static void Undo(){
 var p=History().First();var rows=File.ReadAllLines(p).Select(x=>x.Split('|')).ToArray();
 foreach(var a in rows){int i=int.Parse(a[0]);string v=Read(i);if(v!=a[1]&&v!=a[2])throw new Exception(L("Extern geändert: ","Changed externally: ")+D(i)[0]+L(". Keine Wiederherstellung.",". Restore cancelled."));}
 if(!Protect(true))return;foreach(var a in rows){int k=int.Parse(a[0]);string now=Read(k);if(now!=a[1]&&now!=a[2])throw new Exception(L("Extern geändert","Changed externally"));}foreach(var a in rows)Put(int.Parse(a[0]),a[1]);File.Move(p,p+".done");}
 static bool Ask(string s){return test||MessageBox.Show(s,Branding.Name,MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes;}
 static void Info(string s){if(!test)MessageBox.Show(s,Branding.Name);}
-static void Run(string file,string args="",bool admin=false){if((admin||file==PS&&!args.Contains("Get-NetIPConfiguration")&&!args.Contains("/batteryreport"))&&!Protect())return;if(test)return;Process.Start(new ProcessStartInfo(file,args){UseShellExecute=true,WorkingDirectory=Environment.SystemDirectory,Verb=admin?"runas":""});}
+static void Run(string file,string args="",bool admin=false){if((admin||file==PS&&!args.Contains("Get-NetIPConfiguration")&&!args.Contains("/batteryreport"))&&!Protect(true))return;if(test)return;Process.Start(new ProcessStartInfo(file,args){UseShellExecute=true,WorkingDirectory=Environment.SystemDirectory,Verb=admin?"runas":""});}
 static void Install(){
 Directory.CreateDirectory(home);
 File.Copy(typeof(Ashbyte).Assembly.Location,exe+".new",true);if(File.Exists(exe))File.Replace(exe+".new",exe,null);else File.Move(exe+".new",exe);
@@ -632,11 +765,12 @@ Install();Install();if(!File.Exists(link)||!File.Exists(exe))throw new Exception
 dark=true;if(Protect()||!(accepted=Consent()))throw new Exception("Consent");simulateFailure=true;Apply(new[]{0});if(mock.Count!=0||History().Length!=0)throw new Exception("Gate");simulateFailure=false;var ids=Enumerable.Range(0,defs.Length).ToArray();Put(0,"1");Apply(ids);Put(0,"2");
 try{Undo();throw new Exception("Conflict check");}catch(Exception e){if(!e.Message.StartsWith("Extern"))throw;}
 Put(0,"0");Undo();if(Read(0)!="1"||ids.Skip(1).Any(i=>Read(i)!="-"))throw new Exception("Undo");
+Put(48,"511");Put(49,"126");Put(52,"h:mm tt");Apply(new[]{48,49,52});if(Read(48)!="507"||Read(49)!="122"||Read(52)!="HH:mm")throw new Exception("Flags");Undo();if(Read(48)!="511"||Read(49)!="126"||Read(52)!="h:mm tt")throw new Exception("Restore");mock.Clear();
 if(ids.Select(i=>Key(i)+"/"+D(i)[2]).Distinct().Count()!=ids.Length)throw new Exception("Duplicate");File.WriteAllText(pref,"de light");LoadPrefs();var w=new Ashbyte();w.ShowInTaskbar=false;w.Opacity=0;w.Show();if(w.Icon==null||Branding.AppIcon.PixelWidth!=256)throw new Exception("Icon");w.CheckDisks();w.TestUpdates();CheckFrame(w,true);w.Switch(false);w.UpdateLayout();CheckFrame(w,false);w.Capture("Brand-Light.png");w.TestStyles();w.Page(1);
-if(w.applyButton.IsEnabled)throw new Exception("Empty selection");
+if(w.applyButton.IsEnabled)throw new Exception("Empty selection");w.TestSnapshot();w.CheckPresets();w.CheckPresetTabs();w.TestAll();w.TestRelease();
 w.Select(1,2,3);
 string file=Path.Combine(home,"gaming.ashbyte"),legacy=Path.Combine(home,"profil.txt");
-w.Select(0,32,33,39);w.SaveTo(file);w.Select(4);w.LoadFrom(file);if(!w.Selected().SequenceEqual(new[]{0,32,33,39}))throw new Exception("New profile");
+w.Select(0,32,33,39,40,52,62);w.SaveTo(file);w.Select(4);w.LoadFrom(file);if(!w.Selected().SequenceEqual(new[]{0,32,33,39,40,52,62}))throw new Exception("New profile");
 w.Select(1,2,3);w.SaveTo(file);w.Select(4);w.LoadFrom(file);
 if(!w.Selected().SequenceEqual(new[]{1,2,3})||History().Length!=0)throw new Exception("Roundtrip");
 File.WriteAllLines(legacy,new[]{"4","8","9","20"});w.LoadFrom(legacy);
@@ -644,7 +778,11 @@ foreach(var invalid in new[]{"AshbyteProfile/1\n"+defs.Length,"AshbyteProfile/1\
 File.WriteAllText(file,invalid);try{w.LoadFrom(file);throw new Exception("Rejected profile");}catch(InvalidDataException){}
 if(!w.Selected().SequenceEqual(new[]{4,8,9,20}))throw new Exception("Selection changed");}
 w.Page(0);w.Page(1);w.UpdateLayout();w.Capture("Profile.png");
-w.Switch(false);w.UpdateLayout();CheckFrame(w,true);w.Capture("ProfileDark.png");w.CheckSearch();w.TestRelease();w.scroll.ScrollToEnd();w.UpdateLayout();w.Capture("More.png");w.Switch(true);
+w.Switch(false);w.UpdateLayout();CheckFrame(w,true);w.Capture("ProfileDark.png");w.presets.SelectedIndex=5;w.UpdateLayout();w.Capture("PresetDark.png");w.presets.SelectedIndex=0;w.Choose("profil.txt",4,8,9,20);
+if(w.details==null||w.checks[0].ActualHeight>26||w.checks[0].ActualHeight<15)throw new Exception("Compact height "+w.checks[0].ActualHeight);
+var saved=w.Selected();w.details.IsChecked=true;w.details.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));w.UpdateLayout();
+if(w.checks[0].ActualHeight<30||!saved.SequenceEqual(w.Selected()))throw new Exception("Descriptions");
+w.Capture("Details.png");w.details.IsChecked=false;w.details.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));w.UpdateLayout();w.TestHub();w.UpdateLayout();w.CheckSearch();w.scroll.ScrollToEnd();w.UpdateLayout();w.Capture("More.png");w.Switch(true);
 for(int j=0;j<defs.Length;j++){if(String.IsNullOrWhiteSpace(Explain(j))||!(w.checks[j].Content is StackPanel))throw new Exception("Descriptions");}
 if(w.Selected().Length!=4||!w.applyButton.IsEnabled)throw new Exception("Switch");
 w.Switch(true);w.Switch(false);simulateFailure=true;w.Preview();if(w.current!=1||History().Length!=0)throw new Exception("Protection");simulateFailure=false;
@@ -674,10 +812,15 @@ nav.Children.Add(Branding.Logo(dark));
 for(int j=0;j<8;j++){int i=j;var b=Btn(pages[i],()=>Page(i));tabs.Add(b);nav.Children.Add(b);}
 footer=new Border{Background=C("FFFFFF"),Padding=new Thickness(18,12,18,12),BorderThickness=new Thickness(0,1,0,0),BorderBrush=C("DFE3EA")};DockPanel.SetDock(footer,Dock.Bottom);grid.Children.Add(footer);scroll.Content=body;scroll.VerticalScrollBarVisibility=ScrollBarVisibility.Auto;grid.Children.Add(scroll);body.Margin=new Thickness(25,20,25,24);Page(0);}
 void Row(string title,string desc,params UIElement[] buttons){
-var dock=new DockPanel();var actions=new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center};foreach(var b in buttons)actions.Children.Add(b);
-DockPanel.SetDock(actions,Dock.Right);dock.Children.Add(actions);var labels=new StackPanel{Margin=new Thickness(0,0,12,0)};labels.Children.Add(T(title,17));if(desc!="")labels.Children.Add(T(desc,13,"586579"));dock.Children.Add(labels);
-body.Children.Add(new Border{Background=C("FFFFFF"),CornerRadius=new CornerRadius(5),Padding=new Thickness(19,13,16,13),Margin=new Thickness(0,5,0,5),Child=dock});}
-void Label(string s){body.Children.Add(T("\n"+s.ToString(),12,"2554A4"));}
+bool compact=current==1;
+var dock=new DockPanel();var actions=new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center};foreach(var b in buttons){if(compact&&b is B)CompactButton((B)b);if(compact&&b is ComboBox)((ComboBox)b).FontSize=12;actions.Children.Add(b);}
+DockPanel.SetDock(actions,Dock.Right);dock.Children.Add(actions);var labels=new StackPanel{Margin=new Thickness(0,0,12,0)};if(compact){
+    var name=T(title,12);name.Margin=new Thickness(0);name.FontWeight=FontWeights.SemiBold;labels.Children.Add(name);
+    if(desc!=""){var note=T(desc,12,"586579");note.Margin=new Thickness(0,1,0,0);labels.Children.Add(note);}
+    labels.VerticalAlignment=VerticalAlignment.Center;
+}else{labels.Children.Add(T(title,17));if(desc!="")labels.Children.Add(T(desc,13,"586579"));}dock.Children.Add(labels);
+body.Children.Add(new Border{Background=C("FFFFFF"),CornerRadius=new CornerRadius(5),Padding=compact?new Thickness(10,4,8,4):new Thickness(19,13,16,13),Margin=compact?new Thickness(0,1,0,1):new Thickness(0,5,0,5),Child=dock});}
+void Label(string s){var label=T(current==1?s:"\n"+s,12,"2554A4");if(current==1)label.Margin=new Thickness(0,6,0,3);body.Children.Add(label);}
 Dictionary<int,CheckBox> checks=new Dictionary<int,CheckBox>();
 int[] Selected(){return checks.Where(x=>x.Value.IsChecked==true).Select(x=>x.Key).ToArray();}
 Border footer;
@@ -686,7 +829,7 @@ B applyButton;
 string profileName="";
 bool selecting;
 void RefreshChoice(){
-foreach(var section in sections)RenderSection(section);int count=Selected().Length;
+foreach(var section in sections)RenderSection(section);int count=Selected().Length+picked.Count;
 summary.Text=(profileName==""?"":profileName+"   ·   ")+count+L(" ausgewählt"," selected");
 applyButton.IsEnabled=count>0;
 applyButton.Opacity=count>0?1:.55;}
@@ -694,7 +837,7 @@ void Select(params int[] ids){Choose("",ids);}
 void Choose(string name,params int[] ids){
 selecting=true;
 foreach(var x in checks)x.Value.IsChecked=x.Value.IsEnabled&&ids.Contains(x.Key);
-selecting=false;profileName=name;RefreshChoice();}
+selecting=false;profileName=name;SetPreset(Selected().Length==0&&picked.Count==0?0:templateIds.Length);RefreshChoice();FilterTweaks();}
 void SaveTo(string path){
 var ids=Selected().OrderBy(i=>i).ToArray();
 if(ids.Length==0)throw new InvalidOperationException(L("Bitte zuerst Optionen auswählen.","Select options first."));
@@ -716,7 +859,7 @@ int i;if(!int.TryParse(line,out i)||i<0||i>=defs.Length||line!=i.ToString()||ids
 if(!checks[i].IsEnabled)throw new InvalidOperationException(L("Gesperrte Option: ","Locked option: ")+D(i)[0]);
 ids.Add(i);}
 if(ids.Count==0)throw bad;
-Choose(Path.GetFileName(path),ids.ToArray());}
+picked.Clear();showChoices.SelectedIndex=0;findTweak.Clear();Choose(Path.GetFileName(path),ids.ToArray());}
 void SaveProfile(){
 if(Selected().Length==0){Info(L("Bitte zuerst Optionen auswählen.","Select options first."));return;}
 var dlg=new SaveFileDialog{Title=L("Profil speichern","Save profile"),Filter=Branding.Name+" (*.ashbyte)|*.ashbyte",DefaultExt=".ashbyte",AddExtension=true,OverwritePrompt=true,FileName=Branding.Name+"-Profil.ashbyte"};
@@ -734,26 +877,29 @@ class Section {
 readonly List<Section> sections=new List<Section>();
 TextBox findTweak;
 TextBlock matches;
+bool explanations;
+CheckBox details;
+void CompactButton(B b){b.FontSize=12;b.Padding=new Thickness(9,5,9,5);b.Margin=new Thickness(2);}
 void AddSearch(){
     sections.Clear();
-    var line=new DockPanel{Margin=new Thickness(0,0,0,10)};
-    var caption=T(L("Suche","Search"));caption.VerticalAlignment=VerticalAlignment.Center;
+    var line=new DockPanel{Margin=new Thickness(0,0,0,3)};
+    var caption=T(L("Suche","Search"),12);caption.VerticalAlignment=VerticalAlignment.Center;
     caption.Margin=new Thickness(0,0,14,0);line.Children.Add(caption);
     var clear=Btn("×",()=>{findTweak.Clear();findTweak.Focus();});
-    clear.ToolTip=L("Suche löschen","Clear search");DockPanel.SetDock(clear,Dock.Right);line.Children.Add(clear);
+    CompactButton(clear);clear.ToolTip=L("Suche löschen","Clear search");DockPanel.SetDock(clear,Dock.Right);line.Children.Add(clear);
     matches=T("",13,"586579");matches.VerticalAlignment=VerticalAlignment.Center;
     matches.Margin=new Thickness(12,0,9,0);DockPanel.SetDock(matches,Dock.Right);line.Children.Add(matches);
-    findTweak=new TextBox{FontSize=14,Padding=new Thickness(9,6,9,6),Background=C("FFFFFF"),Foreground=C("202732"),BorderBrush=C("CAD6E9"),VerticalAlignment=VerticalAlignment.Center};
+    findTweak=new TextBox{FontSize=12,Padding=new Thickness(8,4,8,4),Background=C("FFFFFF"),Foreground=C("202732"),BorderBrush=C("CAD6E9"),VerticalAlignment=VerticalAlignment.Center};
     System.Windows.Automation.AutomationProperties.SetName(findTweak,L("Optimierungen suchen","Search tweaks"));
     findTweak.TextChanged+=(o,e)=>FilterTweaks();
     findTweak.KeyDown+=(o,e)=>{if(e.Key==System.Windows.Input.Key.Escape)findTweak.Clear();};
     line.Children.Add(findTweak);body.Children.Add(line);
 }
 void SectionStart(string title){
-    var s=new Section{Title=title};
+    var s=new Section{Title=title,Open=sections.Count==0};
     s.Toggle=Btn("",()=>{s.Open=!s.Open;RenderSection(s);});
-    s.Toggle.Margin=new Thickness(0,3,0,3);
-    s.Toggle.Padding=new Thickness(13,10,13,10);
+    s.Toggle.Margin=new Thickness(0,2,0,2);
+    s.Toggle.Padding=new Thickness(10,5,10,5);
     sections.Add(s);body.Children.Add(s.Toggle);body.Children.Add(s.Items);
 }
 void RenderSection(Section s){
@@ -762,33 +908,34 @@ void RenderSection(Section s){
     s.Toggle.Visibility=shown>0?Visibility.Visible:Visibility.Collapsed;
     s.Items.Visibility=s.Open&&shown>0?Visibility.Visible:Visibility.Collapsed;
     var row=new DockPanel();
-    var count=T((selected>0?selected+L(" gewählt"," selected")+"   ·   ":"")+shown,13,selected>0?"2554A4":"586579");
+    var count=T((selected>0?selected+L(" gewählt"," selected")+"   ·   ":"")+shown,12,selected>0?"2554A4":"586579");
     count.Margin=new Thickness(0);DockPanel.SetDock(count,Dock.Right);row.Children.Add(count);
-    var head=T((s.Open?"⌄    ":"›    ")+s.Title,14);head.Margin=new Thickness(0);head.FontWeight=FontWeights.SemiBold;
+    var head=T((s.Open?"⌄    ":"›    ")+s.Title,12);head.Margin=new Thickness(0);head.FontWeight=FontWeights.SemiBold;
     row.Children.Add(head);s.Toggle.Content=row;
     System.Windows.Automation.AutomationProperties.SetName(s.Toggle,s.Title+(s.Open?L(", geöffnet",", expanded"):L(", geschlossen",", collapsed")));
 }
 HashSet<string> beforeFilter;
 void FilterTweaks(){
     var words=findTweak.Text.Split((char[])null,StringSplitOptions.RemoveEmptyEntries);
-    if(words.Length>0&&beforeFilter==null)beforeFilter=new HashSet<string>(sections.Where(s=>s.Open).Select(s=>s.Title));
+    int mode=showChoices.SelectedIndex;bool filtering=words.Length>0||mode>0;
+    if(filtering&&beforeFilter==null)beforeFilter=new HashSet<string>(sections.Where(s=>s.Open).Select(s=>s.Title));
     int total=0;
     foreach(var s in sections){
         foreach(int i in s.Ids){
             string hay=s.Title+" "+D(i)[0]+" "+Explain(i)+" "+D(i)[2];
-            bool hit=words.All(w=>hay.IndexOf(w,StringComparison.CurrentCultureIgnoreCase)>=0);
+            bool hit=(mode<=0||((checks[i].IsChecked==true)==(mode==1)))&&words.All(w=>hay.IndexOf(w,StringComparison.CurrentCultureIgnoreCase)>=0);
             checks[i].Visibility=hit?Visibility.Visible:Visibility.Collapsed;
             if(hit)total++;
         }
-        if(words.Length>0)s.Open=true;
+        if(filtering)s.Open=true;
         else if(beforeFilter!=null)s.Open=beforeFilter.Contains(s.Title);
         RenderSection(s);
     }
-    if(words.Length==0)beforeFilter=null;
+    if(!filtering)beforeFilter=null;
     matches.Text=total==0?L("Keine Treffer","No matches"):total+" / "+defs.Length;
 }
 void CheckSearch(){
-    if(sections.Count!=6||sections.Sum(s=>s.Ids.Count)!=40)throw new Exception("Groups");
+    if(sections.Count!=11||sections.Sum(s=>s.Ids.Count)!=defs.Length)throw new Exception("Groups");
     var old=Selected();
     sections[1].Toggle.RaiseEvent(new RoutedEventArgs(B.ClickEvent));
     findTweak.Text="werbe-ID";
@@ -799,8 +946,683 @@ void CheckSearch(){
     if(!sections[1].Open||!Selected().SequenceEqual(old))throw new Exception("restore search");
     sections[1].Toggle.RaiseEvent(new RoutedEventArgs(B.ClickEvent));
     findTweak.Text="Explorer";UpdateLayout();Capture("Search.png");findTweak.Clear();
-    sections.Last().Toggle.RaiseEvent(new RoutedEventArgs(B.ClickEvent));
+    sections[6].Toggle.RaiseEvent(new RoutedEventArgs(B.ClickEvent));UpdateLayout();Capture("Local.png");sections[6].Toggle.RaiseEvent(new RoutedEventArgs(B.ClickEvent));sections.Last().Toggle.RaiseEvent(new RoutedEventArgs(B.ClickEvent));
 }
+class BatchItem{
+    internal string Id,Name,Start;
+    internal CheckBox Box;
+}
+readonly List<BatchItem> bulk=new List<BatchItem>();
+readonly HashSet<string> picked=new HashSet<string>();
+int kind,epoch;
+B go;
+TextBlock total;
+string PickKey(string id){return kind+"|"+id;}
+string ActionLabel(){return kind==1?L("Starttyp deaktivieren","Disable startup"):kind==2?L("Aufgaben deaktivieren","Disable tasks"):L("Apps entfernen","Remove apps");}
+void BeginBatch(int type){
+    kind=type;
+    var bar=new DockPanel();
+    go=current==1?Btn(L("Alle anwenden","Apply all"),ApplyAll,true):Btn(L("Anwenden","Apply"),ApplyBatch,true);
+    DockPanel.SetDock(go,Dock.Right);bar.Children.Add(go);
+    var reset=Btn(L("Abwählen","Deselect"),()=>{foreach(var item in bulk){picked.Remove(PickKey(item.Id));item.Box.IsChecked=false;}});
+    DockPanel.SetDock(reset,Dock.Right);bar.Children.Add(reset);
+    total=T("",14);total.VerticalAlignment=VerticalAlignment.Center;bar.Children.Add(total);
+    footer.Child=bar;footer.Visibility=Visibility.Visible;CountBatch();
+}
+void CountBatch(){
+    int n=bulk.Count(x=>x.Box.IsEnabled&&x.Box.IsChecked==true);
+    if(current==1){n=Selected().Length+picked.Count;total.Text=n+L(" vorgemerkt · alle Reiter"," planned · all tabs");}else total.Text=n+L(" gewählt   ·   "," selected   ·   ")+ActionLabel();
+    go.IsEnabled=n>0;go.Opacity=n>0?1:.5;
+}
+void BatchRow(string id,string name,string desc,bool enabled,string start,params UIElement[] buttons){
+    var box=new CheckBox{IsEnabled=enabled,Margin=new Thickness(0,0,13,0),VerticalAlignment=VerticalAlignment.Center,Cursor=System.Windows.Input.Cursors.Hand};
+    System.Windows.Automation.AutomationProperties.SetName(box,ActionLabel()+" · "+name);
+    string key=PickKey(id);
+    if(!enabled&&kind!=3)picked.Remove(key);
+    box.IsChecked=enabled&&picked.Contains(key);
+    box.Checked+=(o,e)=>{if(picked.Add(key))templateIndex=templateIds.Length;CountBatch();};
+    box.Unchecked+=(o,e)=>{picked.Remove(key);templateIndex=templateIds.Length;CountBatch();};
+    bulk.Add(new BatchItem{Id=id,Name=name,Box=box,Start=start});
+    Row(name,desc,buttons);
+    var border=(Border)body.Children[body.Children.Count-1];
+    var line=(DockPanel)border.Child;
+    DockPanel.SetDock(box,Dock.Left);line.Children.Insert(0,box);
+    CountBatch();
+}
+static string BatchScript(int type,BatchItem[] selected){
+    // Only catalog identifiers enter the command. Display names never enter PowerShell.
+    if(selected.Length<1||selected.Length>26)throw new InvalidOperationException();
+    var code=new System.Text.StringBuilder("$ErrorActionPreference='Stop';$mask=268435456;");
+    for(int i=0;i<selected.Length;i++){
+        var it=selected[i];
+        if(!System.Text.RegularExpressions.Regex.IsMatch(it.Id,@"\A[A-Za-z0-9._\\ ()-]+\z"))throw new InvalidDataException();
+        code.Append("try{$id='"+it.Id+"';");
+        if(type==1){
+            if(it.Start!="2"&&it.Start!="3")throw new InvalidDataException();
+            code.Append(@"$k='HKLM:\SYSTEM\CurrentControlSet\Services\'+$id;if((Get-ItemPropertyValue -LiteralPath $k -Name Start) -ne "+it.Start+@"){throw 'changed'};Set-Service -Name $id -StartupType Disabled -ErrorAction Stop;if((Get-ItemPropertyValue -LiteralPath $k -Name Start) -ne 4){throw 'verify'};");
+        }else if(type==2){
+            code.Append(@"$cut=$id.LastIndexOf('\');$p=$id.Substring(0,$cut+1);$n=$id.Substring($cut+1);$t=Get-ScheduledTask -TaskPath $p -TaskName $n -ErrorAction Stop;if(!$t.Settings.Enabled){throw 'changed'};Disable-ScheduledTask -InputObject $t -ErrorAction Stop|Out-Null;if((Get-ScheduledTask -TaskPath $p -TaskName $n -ErrorAction Stop).Settings.Enabled -ne $false){throw 'verify'};");
+        }else if(type==3){
+            code.Append("$a=Get-AppxPackage -Name $id -ErrorAction Stop;if(!$a){throw 'missing'};$a|Remove-AppxPackage -ErrorAction Stop;if(Get-AppxPackage -Name $id -ErrorAction Stop){throw 'verify'};");
+        }else throw new InvalidDataException();
+        code.Append("$mask=$mask -bor "+(1<<i)+"}catch{};");
+    }
+    return code.Append("exit $mask").ToString();
+}
+bool ReviewBatch(string title,string text,bool confirm,string accept=null){
+    var w=Dialog(title,560);w.Owner=this;
+    var col=new StackPanel{Margin=new Thickness(22)};w.Content=col;
+    col.Children.Add(T(title,19));
+    col.Children.Add(new ScrollViewer{MaxHeight=Math.Min(360,SystemParameters.WorkArea.Height*.48),VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Content=T(text,14),Margin=new Thickness(0,10,0,16)});
+    var buttons=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};
+    if(confirm)buttons.Children.Add(Btn(L("Abbrechen","Cancel"),()=>w.DialogResult=false));
+    buttons.Children.Add(Btn(confirm?(accept??ActionLabel()):L("Schließen","Close"),()=>w.DialogResult=true,true));
+    col.Children.Add(buttons);return w.ShowDialog()==true;
+}
+static int ExecuteBatch(int type,string command){
+    var settings=new ProcessStartInfo(PS,"-NoProfile -NonInteractive -Command \""+command+"\""){
+        UseShellExecute=type!=3,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden,WorkingDirectory=Environment.SystemDirectory};
+    if(type!=3)settings.Verb="runas";
+    using(var process=Process.Start(settings)){process.WaitForExit();return process.ExitCode;}
+}
+string FinishBatch(BatchItem[] list,int result,int group=0){
+    bool verified=(result & ~((1<<list.Length)-1))==268435456;
+    var lines=new List<string>();
+    for(int j=0;j<list.Length;j++){
+        bool ok=verified&&(result&(1<<j))!=0;
+        if(ok){picked.Remove((group==0?kind:group)+"|"+list[j].Id);templateIndex=templateIds.Length;}
+        lines.Add((ok?L("Erledigt","Done"):L("Nicht bestätigt","Unconfirmed"))+"  ·  "+list[j].Name);
+    }
+    return String.Join("\n",lines);
+}
+static readonly string[] locked=new[]{"DiagTrack","DPS","dmwappushservice","iphlpsvc","RemoteRegistry","wscsvc","WbioSrvc","wuauserv","EntAppSvc","vmms","RemoteAccess","SharedAccess","seclogon"};
+static readonly string[] serviceRows=new[]{
+"DiagTrack|Diagnose- und Nutzungsdaten|Diagnostics and usage data",
+"DPS|Fehlerdiagnose für Windows und Netzwerk|Windows and network troubleshooting",
+"TrkWks|Verfolgt Links zu verschobenen NTFS-Dateien|Tracks links to moved NTFS files",
+"dmwappushservice|Geräteverwaltung und Push-Nachrichten|Device management and push messages",
+"MapsBroker|Aktualisiert Offlinekarten|Updates offline maps",
+"iphlpsvc|IPv6-Übergänge und VPN-Verbindungen|IPv6 transition and VPN connectivity",
+"PcaSvc|Erkennt Kompatibilitätsprobleme älterer Apps|Detects legacy application compatibility problems",
+"Spooler|Druckaufträge einschließlich PDF-Druck|Printing including PDF",
+"RemoteRegistry|Zugriff auf Registrierung aus dem Netzwerk|Remote registry access",
+"seclogon|Starten als anderer Benutzer|Run as another user",
+"wscsvc|Überwacht den Sicherheitsstatus|Monitors security status",
+"lmhosts|Namensauflösung in älteren Netzwerken|Name resolution on older networks",
+"TabletInputService|Bildschirmtastatur und Handschrift|Touch keyboard and handwriting",
+"WerSvc|Meldet Programmabstürze an Windows|Windows crash reporting",
+"stisvc|Scanner und Kameras|Scanners and cameras",
+"WSearch|Datei- und Mailindizierung|File and email indexing",
+"SysMain|Lädt häufig verwendete Apps vor|Preloads frequently used apps",
+"XblAuthManager|Xbox-Anmeldung|Xbox sign-in",
+"XblGameSave|Synchronisiert Spielstände|Syncs game saves",
+"XboxNetApiSvc|Xbox-Mehrspielerfunktionen|Xbox multiplayer",
+"XboxGipSvc|Xbox-Zubehör|Xbox accessories",
+"AJRouter|AllJoyn-Geräte im Netzwerk|Networked AllJoyn devices",
+"bthserv|Bluetooth-Zubehör und Kopplung|Bluetooth pairing and accessories",
+"lfsvc|Standortbasierte Apps|Location-based apps",
+"PhoneSvc|Telefonie auf dem PC|PC telephony",
+"WbioSrvc|Anmeldung per Gesicht oder Fingerabdruck|Face and fingerprint sign-in",
+"icssvc|Mobiler Hotspot|Mobile hotspot",
+"WMPNetworkSvc|Medienfreigabe im lokalen Netzwerk|Local network media sharing",
+"wuauserv|Windows-Updates und Sicherheitskorrekturen|Windows updates and security fixes",
+"EntAppSvc|Unternehmensanwendungen|Enterprise apps",
+"vmms|Verwaltet virtuelle Hyper-V-Computer|Manages Hyper-V virtual machines",
+"HomeGroupListener|Heimnetzgruppen älterer Builds|Legacy homegroups",
+"NetTcpPortSharing|Geteilte TCP-Ports für Anwendungen|Application TCP port sharing",
+"RemoteAccess|Routing und VPN-Server|Routing and VPN server",
+"SharedAccess|Gemeinsame Internetverbindung|Internet connection sharing"
+    };
+static readonly string[] lockedTasks=new[]{"SmartScreenSpecific","Automatic App Update","ForceSynchronizeTime","SynchronizeTime","File History (maintenance mode)","Microsoft Compatibility Appraiser"};
+static readonly string[] appRows=new[]{"Microsoft Bing|Microsoft.BingSearch","Media Player (Groove)|Microsoft.ZuneMusic","Microsoft Fotos / Photos|Microsoft.Windows.Photos","Smartphone-Link / Phone Link|Microsoft.YourPhone","Audiorekorder / Sound Recorder|Microsoft.WindowsSoundRecorder","Kamera / Camera|Microsoft.WindowsCamera","Microsoft 365 / Office|Microsoft.MicrosoftOfficeHub","Xbox Console Companion|Microsoft.XboxApp","Cortana|Microsoft.549981C3F5F10","Clipchamp|Clipchamp.Clipchamp","Solitaire|Microsoft.MicrosoftSolitaireCollection","Nachrichten|Microsoft.BingNews","Wetter|Microsoft.BingWeather","Feedback-Hub|Microsoft.WindowsFeedbackHub","Erste Schritte|Microsoft.Getstarted","Karten|Microsoft.WindowsMaps","Personen|Microsoft.People","Xbox|Microsoft.GamingApp","Skype|Microsoft.SkypeApp","3D-Viewer|Microsoft.Microsoft3DViewer"};
+
+static List<BatchItem>[] ResolveGroups(HashSet<string> pending){
+    var groups=Enumerable.Range(0,4).Select(k=>new List<BatchItem>()).ToArray();
+    foreach(var row in serviceRows){
+        string id=row.Split('|')[0];
+        if(!pending.Contains("1|"+id)||locked.Contains(id))continue;
+        try{
+            string start=test?"3":Convert.ToString(Registry.GetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\"+id,"Start","?"));
+            if(start!="2"&&start!="3")continue;
+            string name=id;
+            if(!test)using(var sc=new ServiceController(id)){name=sc.DisplayName+" ("+id+")";}
+            groups[1].Add(new BatchItem{Id=id,Name=name,Start=start});
+        }catch(System.ComponentModel.Win32Exception){}catch(InvalidOperationException){}
+    }
+    dynamic scheduler=null;
+    if(!test&&pending.Any(x=>x.StartsWith("2|"))){
+        scheduler=Activator.CreateInstance(Type.GetTypeFromProgID("Schedule.Service"));scheduler.Connect();
+    }
+    foreach(var row in taskRows){
+        string path=@"\Microsoft\Windows\"+row.Split('|')[0],title=Path.GetFileName(path);
+        if(pending.Contains("2|"+path)&&!lockedTasks.Contains(title)&&TaskState(scheduler,path)==true)
+            groups[2].Add(new BatchItem{Id=path,Name=title});
+    }
+    if(pending.Any(x=>x.StartsWith("3|"))){
+        var apps=test?new HashSet<string>{"Microsoft.WindowsCamera","Microsoft.ZuneMusic","Microsoft.Windows.Photos"}:InstalledPackages();
+        foreach(var row in appRows){
+            var d=row.Split('|');
+            if(pending.Contains("3|"+d[1])&&apps.Contains(d[1]))groups[3].Add(new BatchItem{Id=d[1],Name=d[0]});
+        }
+    }
+    return groups;
+}
+async void ApplyAll(){await RunSelection();}
+async System.Threading.Tasks.Task<int> RunSelection(){
+    if(busy)return 0;
+    var selected=Selected();
+    var pending=new HashSet<string>(picked);
+    if(selected.Length+pending.Count==0)return 0;
+    busy=true;epoch++;
+    var report=new List<string>();
+    try{
+        IsEnabled=false;
+        if(category==0)summary.Text=L("Prüfe Auswahl …","Checking selection …");
+        else total.Text=L("Prüfe Auswahl …","Checking selection …");
+        var groups=test?ResolveGroups(pending):await System.Threading.Tasks.Task.Run(()=>ResolveGroups(pending));
+        IsEnabled=true;
+        var before=new string[defs.Length];
+        foreach(int i in selected)before[i]=Read(i);
+        var ids=selected.Where(i=>before[i]!=Goal(i,before[i])).ToArray();
+        if(!test)foreach(int i in ids)CheckWritable(i);
+        int count=ids.Length+groups.Sum(g=>g.Count);
+        string[] labels={"Registry",L("Dienststart deaktivieren","Disable service startup"),L("Aufgaben deaktivieren","Disable tasks"),L("Apps für dieses Konto entfernen","Remove apps for this account")};
+        var lines=new List<string>();
+        if(groups[3].Count>0)lines.Add(L("Achtung, beim Entfernen von Apps können lokale Daten dauerhaft verloren gehen.","Removing apps may permanently delete local data."));
+        lines.Add(L("Ashbyte prüft vorab einen Wiederherstellungspunkt. Nur Registry-Werte lassen sich im Verlauf zurücksetzen. Dienste und Aufgaben bleiben deaktiviert.","Ashbyte verifies a restore point first. Only registry values can be undone in history. Service startup and tasks stay disabled."));
+        var commands=new string[4];
+        foreach(int k in new[]{3,1,2}){
+            if(groups[k].Count==0)continue;
+            commands[k]=BatchScript(k,groups[k].ToArray());
+            lines.Add("\n"+labels[k]+" ("+groups[k].Count+")");
+            foreach(var item in groups[k]){
+                pending.Remove(k+"|"+item.Id);
+                lines.Add("• "+item.Name+(k!=1?"":item.Start=="2"?L(" · Automatisch"," · Automatic"):L(" · Manuell"," · Manual")));
+            }
+        }
+        if(ids.Length>0)lines.Add("\nRegistry ("+ids.Length+")");
+        lines.AddRange(ids.Select(i=>"• "+D(i)[0]+"   "+before[i]+" → "+Goal(i,before[i])));
+        var skip=selected.Except(ids).Select(i=>D(i)[0]).Concat(pending.Select(x=>x.Substring(2))).ToArray();
+        if(skip.Length>0)lines.Add(L("\nBereits gesetzt oder nicht verfügbar\n","\nAlready set or unavailable\n")+String.Join("\n",skip));
+        if(count==0){if(!test)ReviewBatch(L("Keine Änderungen","No changes"),lines.Last(),false);return 0;}
+        if(!test&&!ReviewBatch(L("Alle Reiter","All tabs")+" · "+count,String.Join("\n",lines),true,L("Alle anwenden","Apply all")))return 0;
+        if(!Protect(true))return 0;
+        IsEnabled=false;
+        if(category==0)summary.Text=L("Wird angewendet …","Applying …");
+        else total.Text=L("Wird angewendet …","Applying …");
+        picked.ExceptWith(pending);
+        templateIndex=templateIds.Length;
+        if(ids.Length>0){
+            WriteChanges(ids,null,before);
+            report.Add(L("Registry gesichert und angewendet · ","Registry backed up and applied · ")+ids.Length);
+        }
+        selecting=true;
+        foreach(int i in selected)checks[i].IsChecked=false;
+        selecting=false;profileName="";
+        for(int k=1;k<=3;k++){
+            if(commands[k]==null)continue;
+            report.Add("\n"+labels[k]);
+            int code=test?268435456|((1<<groups[k].Count)-1):await System.Threading.Tasks.Task.Run(()=>ExecuteBatch(k,commands[k]));
+            report.Add(FinishBatch(groups[k].ToArray(),code,k));
+        }
+        if(picked.Count==0)templateIndex=0;
+        if(skip.Length>0)report.Add(L("\nÜbersprungen · ","\nSkipped · ")+skip.Length);
+        IsEnabled=true;
+        if(!test)ReviewBatch(L("Ergebnis","Result"),String.Join("\n",report),false);
+        return count;
+    }catch(Exception ex){
+        IsEnabled=true;
+        if(test)throw;
+        ReviewBatch(L("Vorgang gestoppt","Operation stopped"),ex.Message+L("\nBereits ausgeführte Änderungen bleiben bestehen.\n","\nEarlier changes remain in effect.\n")+String.Join("\n",report),false);
+        return 0;
+    }finally{selecting=false;IsEnabled=true;busy=false;Page(current);}
+}
+void TestAll(){
+    var saved=new Dictionary<int,string>(mock);
+    for(int n=1;n<=5;n++){
+        presets.SelectedIndex=n;
+        var ids=Selected();
+        int expected=ids.Count(i=>Read(i)!=Goal(i,Read(i)))+new[]{0,24,21,10,21,21}[n];
+        int old=picked.Count;
+        simulateFailure=true;
+        if(RunSelection().GetAwaiter().GetResult()!=0||old!=picked.Count||!ids.SequenceEqual(Selected()))throw new Exception("Protection gate");
+        simulateFailure=false;
+        if(RunSelection().GetAwaiter().GetResult()!=expected||picked.Count!=0||Selected().Length!=0)throw new Exception("Combined preset "+n);
+        Undo();mock=new Dictionary<int,string>(saved);
+    }
+    picked.Add("3|Microsoft.WindowsCamera");category=2;Page(1);
+    if(!go.IsEnabled||RunSelection().GetAwaiter().GetResult()!=1||picked.Count!=0)throw new Exception("Cross tab");
+    category=0;Page(1);
+}
+
+async void ApplyBatch(){
+    if(busy||test)return;
+    var items=bulk.Where(x=>x.Box.IsEnabled&&x.Box.IsChecked==true).ToArray();
+    if(items.Length==0)return;
+    string warning=kind==1?L("Der Starttyp wird dauerhaft deaktiviert. Laufende Dienste bleiben aktiv. Bisherige Starttypen stehen in der Liste.","Startup will be disabled permanently. Running services stay active. Previous startup types are listed."):kind==2?L("Diese Aufgaben werden dauerhaft deaktiviert. Du kannst sie einzeln wieder aktivieren.","These tasks will be disabled until re-enabled individually."):L("Nur für dieses Konto. Lokale App-Daten können unwiderruflich verloren gehen.","Current account only. Local app data may be permanently lost.");
+    var command=BatchScript(kind,items);
+    if(!ReviewBatch(ActionLabel()+" ("+items.Length+")",warning+L("\nKein Profil-Undo. Ashbyte prüft vorher einen Wiederherstellungspunkt.\n\n","\nNo profile undo. Ashbyte verifies a restore point first.\n\n")+String.Join("\n",items.Select(x=>"• "+x.Name+(kind==1?(x.Start=="2"?L(" · Automatisch"," · Automatic"):L(" · Manuell"," · Manual")):""))),true))return;
+    if(!Protect(true))return;
+    int type=kind;
+    busy=true;IsEnabled=false;total.Text=L("Wird angewendet …","Applying …");
+    string reportText;
+    try{int statusCode=await System.Threading.Tasks.Task.Run(()=>ExecuteBatch(type,command));reportText=FinishBatch(items,statusCode);}
+    catch(Exception ex){reportText=ex.Message;}
+    finally{IsEnabled=true;busy=false;}
+    Page(current);
+    ReviewBatch(L("Ergebnis","Result"),reportText,false);
+}
+
+int category;
+void Hub(){
+    var menu=new WrapPanel{Margin=new Thickness(-2,0,0,6)};
+    string[] titles={L("Registry","Registry"),L("Dienste","Services"),L("Geplante Aufgaben","Scheduled tasks"),L("Windows-Apps","Windows apps"),L("Sonstiges","Miscellaneous"),L("Werkzeuge","Tools")};
+    for(int k=0;k<titles.Length;k++){
+        int id=k;
+        var b=Btn(titles[k],()=>{category=id;Page(1);},category==id);
+        CompactButton(b);
+        menu.Children.Add(b);
+    }
+    body.Children.Add(menu);SafetyBar();
+    footer.Visibility=category==0?Visibility.Visible:Visibility.Collapsed;
+    switch(category){
+        case 0:Tune();break;
+        case 1:LocalServices();break;
+        case 2:Schedule();break;
+        case 3:RemoveApps();break;
+        case 4:Extras();break;
+        case 5:Workshop();break;
+    }
+}
+void LocalServices(){BeginBatch(1);
+    body.Children.Add(T(L("Ein Stopp unterbricht die beschriebene Funktion. Der Starttyp gilt dauerhaft. Keine Profilsicherung.","Stopping a service interrupts its function. Startup changes persist outside profiles."),13,"586579"));
+    Row(L("Windows-Dienste","Windows services"),L("Abhängigkeiten vor dem Ändern prüfen.","Review dependencies before making changes."),Btn(L("Aktualisieren","Refresh"),()=>Page(current)),Btn(L("Verwalten","Manage"),()=>Run(Sys("services.msc"))));
+    
+    foreach(string row in serviceRows){
+        string[] d=row.Split('|');string hint=L(d[1],d[2]);
+        if(!locked.Contains(d[0])){Service(d[0],hint);continue;}
+        string state=L("nicht verfügbar","unavailable");
+        try{using(var sc=new ServiceController(d[0]))state=sc.Status.ToString();}catch{}
+        BatchRow(d[0],d[0],hint+" · "+state+L(" · Nur Anzeige"," · Read only"),false,null);
+    }
+}
+static readonly string[] taskRows={
+@"Application Experience\Microsoft Compatibility Appraiser|Prüft die Kompatibilität vor Upgrades.|Checks compatibility before upgrades.",
+@"Application Experience\ProgramDataUpdater|Aktualisiert Kompatibilitätsdaten.|Updates compatibility data.",
+@"Application Experience\StartupAppTask|Prüft Autostartprogramme.|Checks startup apps.",
+@"Autochk\Proxy|Übermittelt Ergebnisse von Datenträgerprüfungen.|Reports disk check results.",
+@"Customer Experience Improvement Program\Consolidator|Fasst Nutzungsdaten zusammen.|Aggregates usage data.",
+@"Customer Experience Improvement Program\KernelCeipTask|Erfasst Kernel-Nutzungsdaten.|Collects kernel usage data.",
+@"Customer Experience Improvement Program\UsbCeip|Erfasst Daten zur USB-Nutzung.|Collects USB usage data.",
+@"DiskDiagnostic\Microsoft-Windows-DiskDiagnosticDataCollector|Sammelt Ergebnisse der Laufwerksdiagnose.|Collects drive diagnostics.",
+@"FileHistory\File History (maintenance mode)|Wartet den Dateiversionsverlauf.|Maintains File History.",
+@"Maintenance\WinSAT|Bewertet die Systemleistung.|Assesses system performance.",
+@"NetTrace\GatherNetworkInfo|Sammelt Daten zur Netzwerkdiagnose.|Collects network diagnostics.",
+@"PI\Sqm-Tasks|Erfasst Daten für die Produktverbesserung.|Collects product improvement data.",
+@"Time Synchronization\ForceSynchronizeTime|Fordert einen Zeitabgleich an.|Requests time synchronization.",
+@"Time Synchronization\SynchronizeTime|Synchronisiert die Systemzeit.|Synchronizes system time.",
+@"Windows Error Reporting\QueueReporting|Verarbeitet ausstehende Fehlerberichte.|Processes pending error reports.",
+@"WindowsUpdate\Automatic App Update|Sucht nach App-Updates.|Checks for app updates.",
+@"AppID\SmartScreenSpecific|Reputationsprüfung von Anwendungen.|Application reputation checks."
+};
+static bool? TaskState(dynamic scheduler,string path){
+    if(test)return !path.EndsWith("Proxy")?(bool?)true:null;
+    if(scheduler==null)return null;
+    try{int cut=path.LastIndexOf('\\');return (bool)scheduler.GetFolder(path.Substring(0,cut)).GetTask(path.Substring(cut+1)).Enabled;}
+    catch{return null;}
+}
+void Schedule(){BeginBatch(2);
+    Row(L("Aufgabenplanung","Task Scheduler"),L("Markierte Aufgaben werden deaktiviert.","Selected tasks will be disabled."),Btn(L("Aktualisieren","Refresh"),()=>Page(1)),Btn(L("Öffnen","Open"),()=>Run(Sys("taskschd.msc"))));
+    dynamic scheduler=null;
+    if(!test)try{scheduler=Activator.CreateInstance(Type.GetTypeFromProgID("Schedule.Service"));scheduler.Connect();}catch{scheduler=null;body.Children.Add(T(L("Kein Zugriff auf die Aufgabenplanung. Änderungen bleiben gesperrt.","Task Scheduler inaccessible. Changes are disabled."),13,"586579"));}
+    foreach(var item in taskRows){
+        var d=item.Split('|');string path=@"\Microsoft\Windows\"+d[0];
+        string title=path.Substring(path.LastIndexOf('\\')+1),desc=L(d[1],d[2]);
+        bool? enabled=TaskState(scheduler,path);
+        if(enabled==null){BatchRow(path,title,desc+L(" · Nicht vorhanden oder kein Zugriff"," · Missing or inaccessible"),false,null);continue;}
+        string status=enabled.Value?L("Aktiv","Enabled"):L("Deaktiviert","Disabled");
+        if(lockedTasks.Contains(title)){
+            BatchRow(path,title,desc+" · "+status+L(" · Nur Anzeige"," · Read only"),false,null);continue;
+        }
+        string action=enabled.Value?L("Deaktivieren","Disable"):L("Aktivieren","Enable");
+        BatchRow(path,title,desc+" · "+status,enabled.Value,null,Btn(action,()=>{
+            if(!Ask(action+"?\n"+path+"\n"+desc+L("\nKein Profil-Undo. Zum Rücksetzen die Gegenaktion ausführen.","\nOutside profiles. Use the opposite action to revert."))||!Protect(true)||test)return;
+            if(TaskState(scheduler,path)!=enabled){Info(L("Status geändert. Ansicht aktualisieren.","State changed. Refresh first."));return;}
+            var proc=Process.Start(new ProcessStartInfo(Sys("schtasks.exe"),"/Change /TN \""+path+"\" "+(enabled.Value?"/Disable":"/Enable")){Verb="runas",UseShellExecute=true});
+            proc.EnableRaisingEvents=true;
+            proc.Exited+=(o,e)=>Dispatcher.BeginInvoke(new Action(()=>{
+                bool ok=proc.ExitCode==0;proc.Dispose();if(closed)return;
+                if(!ok||TaskState(scheduler,path)!=!enabled.Value)Info(L("Änderung nicht bestätigt. Windows kann Aufgaben schützen.","Change not confirmed. Windows may protect tasks."));
+                if(current==1&&category==2)Page(1);
+            }));
+        }));
+    }
+}
+void Extras(){
+    Label(L("Darstellung und Leistung","Appearance and performance"));
+    Tool(L("Leistungsoptionen","Performance options"),L("Optimale Darstellung, Geschwindigkeit oder eigene Auswahl einstellen.","Choose best appearance, performance or custom effects."),"SystemPropertiesPerformance.exe");
+    Tool(L("Mausbeschleunigung","Mouse acceleration"),L("Zeigeroptionen prüfen. Auch im Registry-Profil verfügbar.","Review pointer options. Also available in Registry."),"main.cpl");
+    Tool(L("Bibliotheken","Libraries"),L("Ordner und Speicherorte verwalten.","Manage folders and locations."),"shell:Libraries");
+    Label(L("Zwischenablage","Clipboard"));
+    Tool(L("Verlauf und Synchronisierung","History and sync"),L("Verlauf aktivieren oder gespeicherte Einträge löschen.","Enable history or clear saved items."),"ms-settings:clipboard");
+    Row(L("Aktuelle Zwischenablage leeren","Clear clipboard"),L("Verlauf und angeheftete Einträge bleiben erhalten.","History and pinned items remain."),Btn(L("Leeren","Clear"),()=>{if(!test&&Ask(L("Aktuellen Inhalt unwiderruflich löschen?","Permanently clear the current content?")))Clipboard.Clear();}));
+    Label(L("Windows und Datenschutz","Windows and privacy"));
+    Tool("Windows Update",L("Updates suchen und aktive Stunden einstellen.","Check for updates and set active hours."),"ms-settings:windowsupdate");
+    Tool("Microsoft Defender",L("Viren- und Bedrohungsschutz anzeigen.","Review virus and threat protection."),"windowsdefender://threat/");
+    Tool(L("Diagnosedaten","Diagnostic data"),L("Optionale Datenübermittlung prüfen.","Review optional diagnostic data."),"ms-settings:privacy-feedback");
+    Tool(L("Standardprogramme","Default apps"),L("Browser und Dateizuordnungen auswählen.","Choose browser and file associations."),"ms-settings:defaultapps");
+    Tool(L("Start und Wiederherstellung","Startup and recovery"),L("Systemfehler und Speicherabbilder konfigurieren.","Configure crash reporting and memory dumps."),"SystemPropertiesAdvanced.exe");
+}
+static string Duplicates(string directory){
+    var output=new List<string>();
+    int skipped=0;
+    var files=new List<FileInfo>();
+    foreach(var file in new DirectoryInfo(directory).EnumerateFiles()){
+        try{if((file.Attributes&(FileAttributes.ReparsePoint|FileAttributes.Offline))==0&&file.Length>0)files.Add(file);else skipped++;}catch{skipped++;}
+    }
+    foreach(var sameSize in files.GroupBy(f=>f.Length).Where(g=>g.Count()>1)){
+        var names=new Dictionary<string,List<string>>();
+        using(var sha=System.Security.Cryptography.SHA256.Create()){
+            foreach(var file in sameSize){
+                try{using(var input=file.OpenRead()){
+                    var hash=Convert.ToBase64String(sha.ComputeHash(input));
+                    if(!names.ContainsKey(hash))names[hash]=new List<string>();
+                    names[hash].Add(file.Name);
+                }}catch{skipped++;}
+            }
+        }
+        foreach(var group in names.Values.Where(g=>g.Count>1))output.Add(String.Join("\r\n",group));
+    }
+    return (output.Count==0?L("Keine Duplikate gefunden.","No duplicates found."):String.Join("\r\n\r\n",output))+L("\r\n\r\nÜbersprungen: ","\r\n\r\nSkipped: ")+skipped;
+}
+bool comparing;
+async void CompareDownloads(){
+    if(comparing||test)return;
+    comparing=true;
+    try{
+        dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application"));
+        string path=shell.NameSpace("shell:Downloads").Self.Path;
+        string result=await System.Threading.Tasks.Task.Run(()=>Duplicates(path));
+        if(closed)return;
+        var win=Dialog(L("Gleicher Inhalt","Identical content"),570);
+        win.Content=new TextBox{Text=path+"\r\n\r\n"+result,IsReadOnly=true,TextWrapping=TextWrapping.Wrap,Height=380,Padding=new Thickness(18),Background=C("FFFFFF"),Foreground=C("202732"),VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
+        win.ShowDialog();
+    }catch(Exception e){if(!closed)Info(e.Message);}
+    finally{comparing=false;}
+}
+void Workshop(){
+    Label(L("Bereinigung","Cleanup"));
+    Tool(L("Temporäre Dateien und Update-Reste","Temporary files and update leftovers"),L("Windows berechnet die Größe. Kategorien vor dem Löschen prüfen.","Windows calculates usage. Review categories before deletion."),"ms-settings:storagesense");
+    Tool(L("Datenträgerbereinigung","Disk Cleanup"),L("Laufwerk und Dateitypen auswählen.","Select a drive and file types."),"cleanmgr.exe");
+    Row(L("Doppelte Downloads","Duplicate downloads"),L("Vergleicht lokale Dateien direkt im Downloadordner per SHA-256. Löscht nichts.","Compares local files directly in Downloads by SHA-256. Deletes nothing."),Btn(L("Vergleichen","Compare"),CompareDownloads),Btn(L("Ordner","Folder"),()=>Run("shell:Downloads")));
+    Row(L("Browser-Cache","Browser cache"),L("Browser öffnen und Strg + Umschalt + Entf drücken. Nur Cache auswählen.","Open the browser and press Ctrl + Shift + Delete. Select cached files only."),Btn("Edge",()=>Run("msedge.exe","edge://settings/clearBrowserData")),Btn("Chrome",()=>Run("chrome.exe","chrome://settings/clearBrowserData")),Btn("Firefox",()=>Run("firefox.exe","about:preferences#privacy")));
+    Label(L("Verwaltung","Management"));
+    Tool(L("Autostart","Startup apps"),L("Programme beim Anmelden verwalten.","Manage sign-in apps."),"ms-settings:startupapps");
+    Tool("Autoruns",L("Microsoft Sysinternals · Downloadseite im Browser.","Microsoft Sysinternals download page."),"https://learn.microsoft.com/sysinternals/downloads/autoruns");
+    Tool(L("Geräte-Manager","Device Manager"),L("USB-Geräte und Treiber prüfen.","Review USB devices and drivers."),"devmgmt.msc");
+    Tool("Task-Manager",L("Prozesse, Leistung und Autostart prüfen.","Review processes, performance and startup."),"Taskmgr.exe");
+    Tool(L("Ereignisanzeige","Event Viewer"),L("Windows-Protokolle auswerten.","Review Windows logs."),"eventvwr.msc");
+    Label(L("Reparatur und Wiederherstellung","Repair and recovery"));
+    Tool("SFC",L("Systemdateien prüfen und reparieren.","Check and repair system files."),"cmd.exe","/d /k sfc /scannow",true);
+    Tool("DISM",L("Windows-Abbild reparieren. Internet kann erforderlich sein.","Repair the Windows image. Internet may be required."),"cmd.exe","/d /k DISM /Online /Cleanup-Image /RestoreHealth",true);
+    Tool("CHKDSK",L("Windows-Laufwerk online untersuchen.","Scan the Windows volume online."),"cmd.exe","/d /k chkdsk %SystemDrive% /scan",true);
+    Tool(L("Netzwerk zurücksetzen","Network reset"),L("Windows-Dialog öffnen. Zurücksetzen kann VPN-Adapter entfernen.","Open Windows settings. Resetting can remove VPN adapters."),"ms-settings:network-status");
+    Tool(L("Dateizuordnungen","File associations"),L("Standardprogramme für Dateiendungen festlegen.","Choose default apps by file type."),"ms-settings:defaultapps");
+    Tool(L("Systemwiederherstellung","System Restore"),L("Wiederherstellungsassistent öffnen.","Open the restore wizard."),"rstrui.exe", "",true);
+    Tool(L("Erweiterter Start","Advanced startup"),L("Neustart erst in Windows bestätigen.","Confirm restart in Windows."),"ms-settings:recovery");
+    Label(L("Schutz und Optimierung","Protection and optimization"));
+    Script(L("Defender-Schnellscan","Defender quick scan"),L("Prüft häufig betroffene Bereiche.","Scans common threat locations."),"Start-MpScan -ScanType QuickScan",true);
+    Tool("Malwarebytes",L("Herstellerseite öffnen.","Open publisher website."),"https://www.malwarebytes.com/");
+    Tool("AdwCleaner",L("Herstellerseite öffnen.","Open publisher website."),"https://www.malwarebytes.com/adwcleaner");
+    Tool("BleachBit",L("Herstellerseite öffnen.","Open publisher website."),"https://www.bleachbit.org/");
+    Tool(L("Virtueller Arbeitsspeicher","Virtual memory"),L("Unter Erweitert die Auslagerungsdatei prüfen.","Review paging file settings under Advanced."),"SystemPropertiesPerformance.exe");
+    Tool(L("Laufwerke optimieren","Optimize drives"),L("Windows wählt das Verfahren abhängig vom Laufwerk.","Windows selects the method based on media type."),"dfrgui.exe");
+}
+void TestHub(){
+    var prior=Selected();
+    for(int i=1;i<=5;i++){
+        category=i;Page(1);UpdateLayout();
+        if((footer.Visibility==Visibility.Visible)!=(i<=3)||body.Children.Count<8)throw new Exception("Tab "+i);
+        if(i<=3){
+    var available=bulk.Where(x=>x.Box.IsEnabled).ToArray();
+    if(available.Length<2||go.IsEnabled!=(prior.Length>0))throw new Exception("Initial state "+i);
+    available[0].Box.IsChecked=true;available[1].Box.IsChecked=true;
+    UpdateLayout();Capture("Batch"+i+".png");
+    Page(1);UpdateLayout();
+    var items=bulk.Where(x=>x.Box.IsChecked==true).ToArray();
+    if(!go.IsEnabled||items.Length!=2||items.Any(x=>!x.Box.IsEnabled))throw new Exception("Batch");
+    File.WriteAllText("Preview"+i+".txt",BatchScript(i,available));
+    FinishBatch(items,1);
+    if(!picked.Contains(PickKey(items[0].Id)))throw new Exception("Invalid result");
+    FinishBatch(items,268435457);
+    if(picked.Contains(PickKey(items[0].Id))||!picked.Contains(PickKey(items[1].Id)))throw new Exception("Partial failure");
+    picked.Clear();
+    }
+    }
+    category=0;Page(1);
+    if(!prior.SequenceEqual(Selected()))throw new Exception("Profile lost");
+    string dir=Directory.CreateDirectory(Path.Combine(home,"compare")).FullName;
+    foreach(var n in new[]{"one","two","not"})File.WriteAllText(Path.Combine(dir,n),n=="not"?"xyz":"abc");
+    string result=Duplicates(dir);
+    if(!result.Contains("one")||!result.Contains("two")||result.Contains("not")||Directory.GetFiles(dir).Length!=3)throw new Exception("Duplicates");
+}
+
+static HashSet<string> InstalledPackages(){
+    var info=new ProcessStartInfo(PS,"-NoProfile -NonInteractive -Command \"try {Get-AppxPackage -ErrorAction Stop | ForEach-Object {$_.Name}}catch{exit 1}\""){
+        UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true
+    };
+    using(var p=Process.Start(info)){
+        var read=p.StandardOutput.ReadToEndAsync();
+        if(!p.WaitForExit(20000)){p.Kill();throw new System.TimeoutException();}
+        if(p.ExitCode!=0)throw new UnauthorizedAccessException();
+        return new HashSet<string>(read.GetAwaiter().GetResult().Split(new[]{'\n','\r'},StringSplitOptions.RemoveEmptyEntries),StringComparer.OrdinalIgnoreCase);
+    }
+}
+async void CheckPackages(List<KeyValuePair<string,B>> controls,TextBlock note){
+    try{
+        int view=epoch;var packages=test?new HashSet<string>{"Microsoft.WindowsCamera","Microsoft.ZuneMusic","Microsoft.Windows.Photos"}:await System.Threading.Tasks.Task.Run(()=>InstalledPackages());
+        if(closed||view!=epoch)return;
+        int available=0;
+        foreach(var x in controls){
+            x.Value.IsEnabled=packages.Contains(x.Key);
+            var app=bulk.First(b=>b.Id==x.Key);
+            app.Box.IsEnabled=x.Value.IsEnabled;if(!x.Value.IsEnabled)picked.Remove(PickKey(x.Key));
+            app.Box.IsChecked=x.Value.IsEnabled&&picked.Contains(PickKey(x.Key));
+            if(x.Value.IsEnabled)available++;
+            else{x.Value.Content=L("Nicht installiert","Not installed");x.Value.Opacity=.65;}
+        }
+        CountBatch();note.Text=L("Installiert für dieses Konto: ","Installed for this account: ")+available+" / "+controls.Count;
+    }catch{note.Text=L("App-Liste nicht verfügbar. Verwende die Windows-Einstellungen.","App list unavailable. Use Windows Settings.");}
+}
+
+static readonly byte[] purpose=System.Text.Encoding.UTF8.GetBytes("Ashbyte-Lokal/Registry/1");
+static byte[] ProtectData(byte[] bytes,bool save){
+    return save?System.Security.Cryptography.ProtectedData.Protect(bytes,purpose,System.Security.Cryptography.DataProtectionScope.CurrentUser):
+        System.Security.Cryptography.ProtectedData.Unprotect(bytes,purpose,System.Security.Cryptography.DataProtectionScope.CurrentUser);
+}
+static byte[] Snapshot(){
+    using(var ms=new MemoryStream()){
+        using(var writer=new BinaryWriter(ms,System.Text.Encoding.UTF8,true)){
+            writer.Write("AshbyteRegistry/1");writer.Write(defs.Length);
+            for(int i=0;i<defs.Length;i++){
+                writer.Write(Key(i));writer.Write(D(i)[2]);writer.Write(Read(i));
+            }
+        }
+        return ProtectData(ms.ToArray(),true);
+    }
+}
+static string[] Decode(byte[] data){
+    using(var reader=new BinaryReader(new MemoryStream(ProtectData(data,false)))){
+        if(reader.ReadString()!="AshbyteRegistry/1"||reader.ReadInt32()!=defs.Length)throw new InvalidDataException();
+        var values=new string[defs.Length];
+        for(int i=0;i<values.Length;i++){
+            if(reader.ReadString()!=Key(i)||reader.ReadString()!=D(i)[2])throw new InvalidDataException();
+            string v=reader.ReadString();int n;
+            if(v.IndexOfAny(new[]{'\n','\r','|','\0'})>=0||(!TimeValue(i)&&v!="-"&&!int.TryParse(v,out n)))throw new InvalidDataException();
+            values[i]=v;
+        }
+        if(reader.BaseStream.Position!=reader.BaseStream.Length)throw new InvalidDataException();
+        return values;
+    }
+}
+void ExportSnapshot(){
+    var dlg=new SaveFileDialog{Title=L("Alle 63 Registry-Werte sichern","Back up all 63 registry values"),Filter="Ashbyte (*.ashbackup)|*.ashbackup",DefaultExt=".ashbackup",FileName="Ashbyte-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".ashbackup",OverwritePrompt=true};
+    if(dlg.ShowDialog(this)!=true)return;
+    if(!dlg.FileName.EndsWith(".ashbackup",StringComparison.OrdinalIgnoreCase))throw new InvalidDataException();
+    var bytes=Snapshot();Decode(bytes);
+    var tmp=dlg.FileName+"."+Guid.NewGuid().ToString("N")+".tmp";
+    try{
+        File.WriteAllBytes(tmp,bytes);
+        Decode(File.ReadAllBytes(tmp));
+        if(File.Exists(dlg.FileName))File.Replace(tmp,dlg.FileName,null);else File.Move(tmp,dlg.FileName);
+    }finally{if(File.Exists(tmp))File.Delete(tmp);}
+    Info(L("63 Registry-Werte für dieses Windows-Konto gesichert.","Backed up 63 registry values for this Windows account.")+"\n"+dlg.FileName);
+}
+void RestoreSnapshot(){
+    var dlg=new OpenFileDialog{Filter="Ashbyte (*.ashbackup)|*.ashbackup",CheckFileExists=true};
+    if(dlg.ShowDialog(this)!=true)return;
+    if(new FileInfo(dlg.FileName).Length>1048576)throw new InvalidDataException();
+    string[] values;
+    try{values=Decode(File.ReadAllBytes(dlg.FileName));}
+    catch{Info(L("Sicherung ungültig oder für ein anderes Windows-Konto erstellt.","Invalid backup or created for another Windows account."));return;}
+    var before=Enumerable.Range(0,defs.Length).Select(i=>Read(i)).ToArray();
+    var ids=Enumerable.Range(0,defs.Length).Where(i=>before[i]!=values[i]).ToArray();
+    if(ids.Length==0){Info(L("Keine Unterschiede.","No differences."));return;}
+    if(!ReviewBatch(L("Registry wiederherstellen","Restore registry"),L("– bedeutet nicht gesetzt. Werte aus der Sicherung übernehmen?\n\n","A dash means absent. Restore the following values?\n\n")+String.Join("\n",ids.Select(i=>D(i)[0]+"   "+before[i]+" → "+values[i])),true,L("Wiederherstellen","Restore")))return;
+    if(Apply(ids,values,before))Page(6);
+}
+void SafetyBar(){
+    var panel=new WrapPanel{Margin=new Thickness(-2,0,0,5)};
+    foreach(var b in new[]{Btn(L("Registry sichern…","Back up registry…"),ExportSnapshot),Btn(L("Sicherung laden…","Restore backup…"),RestoreSnapshot),Btn(L("Wiederherstellungspunkt erstellen","Create restore point"),()=>{
+        if(Ask(L("Jetzt einen Windows-Wiederherstellungspunkt erstellen? Ashbyte aktiviert bei Bedarf den Computerschutz.","Create a Windows restore point now? Ashbyte may enable System Protection."))&&Protect(true))Info(L("Wiederherstellungspunkt bestätigt.","Restore point verified.")+"\n"+last);
+    })}){
+        CompactButton(b);panel.Children.Add(b);
+        if(panel.Children.Count<3)b.ToolTip=L("Alle 63 Ashbyte-Registry-Werte für dieses Windows-Konto. Keine vollständige Windows-Sicherung.","All 63 Ashbyte registry values for this Windows account. Not a full Windows backup.");
+    }
+    var review=Btn(L("Auswahl prüfen","Review selections"),ShowAllPicks);CompactButton(review);panel.Children.Add(review);
+    body.Children.Add(panel);
+}
+void TestSnapshot(){
+    var old=new Dictionary<int,string>(mock);
+    mock[0]="1";mock[52]="h:mm tt";mock.Remove(1);
+    var data=Snapshot();var v=Decode(data);
+    if(v[0]!="1"||v[52]!="h:mm tt"||v[1]!="-")throw new Exception("Snapshot");
+    data[data.Length-1]^=1;
+    bool rejected=false;try{Decode(data);}catch{rejected=true;}
+    if(!rejected)throw new Exception("Bad snapshot");
+    mock[0]="0";mock[1]="1";var ids=new[]{0,1};
+    simulateFailure=true;if(Apply(ids,v)||Read(0)!="0")throw new Exception("Protection");simulateFailure=false;
+    if(!Apply(ids,v)||Read(0)!="1"||Read(1)!="-")throw new Exception("Restore");
+    Undo();if(Read(0)!="0"||Read(1)!="1")throw new Exception("Undo restore");
+    mock=old;
+}
+
+void ShowAllPicks(){
+    var text=new List<string>{L("Vorgemerkt · „Alle anwenden“ prüft alle Reiter gemeinsam. Gesperrte und nicht unterstützte Optionen der Vorlage sind ausgenommen.","Planned selection · Apply all checks every tab. Locked and unsupported preset entries are excluded.")};
+    string[] titles={"Registry",L("Dienste deaktivieren","Disable startup"),L("Aufgaben deaktivieren","Disable tasks"),L("Apps entfernen · lokale Daten können verloren gehen","Remove apps · local data may be lost")};
+    for(int k=0;k<4;k++){
+        var rows=k==0?Selected().Select(i=>D(i)[0]).ToArray():picked.Where(x=>x.StartsWith(k+"|")).Select(x=>x.Substring(2).Replace(@"\Microsoft\Windows\","")).OrderBy(x=>x).ToArray();
+        text.Add("\n"+titles[k]+" ("+rows.Length+")");
+        text.AddRange(rows.Select(x=>"• "+x));
+    }
+    ReviewBatch(L("Auswahl prüfen","Review selections"),String.Join("\n",text),false);
+}
+void CheckPresetTabs(){
+    for(int n=1;n<=5;n++){
+        presets.SelectedIndex=n;CheckOtherTabs(n);
+        for(int tab=1;tab<=3;tab++){
+            category=tab;Page(1);UpdateLayout();
+            int expected=tab==1?new[]{0,16,15,6,15,15}[n]:tab==2?new[]{0,6,4,3,4,4}[n]:n==3?1:2;
+            int count=bulk.Count(x=>x.Box.IsChecked==true);
+            if(count!=expected||bulk.Any(x=>!x.Box.IsEnabled&&x.Box.IsChecked==true))throw new Exception("Preset "+n+" tab "+tab+" count "+count);
+        }
+        category=0;Page(1);
+        if(presets.SelectedIndex!=n)throw new Exception("Tab selection");
+        presets.SelectedIndex=0;
+        if(picked.Count!=0||Selected().Length!=0)throw new Exception("Reset");
+    }
+}
+
+static readonly int[] standardIds={0,1,2,10,12,18,28,40,41,44,45,48,49,50,51,52,53,54,55,56,57,59,61,62};
+static readonly int[][] templateIds={
+    new int[0],standardIds.Concat(new[]{47}).OrderBy(x=>x).ToArray(),
+    standardIds.Concat(new[]{46}).OrderBy(x=>x).ToArray(),
+    new[]{10,12,28,57,62},standardIds,standardIds,
+    new[]{0,2,10,13,14},new[]{4,8,9,20},new[]{10,11,12,13,14,15,16}
+};
+void MarkOtherTabs(int index){
+    picked.Clear();
+    if(index<1||index>5)return;
+    bool privacy=index==3;
+    string services="WerSvc XblAuthManager XblGameSave XboxNetApiSvc XboxGipSvc lfsvc";
+    if(!privacy)services+=" MapsBroker PcaSvc TabletInputService WSearch SysMain AJRouter PhoneSvc WMPNetworkSvc "+(index==1?"lmhosts bthserv":"icssvc");
+    foreach(var id in services.Split(' '))picked.Add("1|"+id);
+    int[] tasks=privacy?new[]{9,10,11}:index==1?new[]{2,3,7,9,10,11,14}:new[]{3,7,9,11,14};
+    foreach(int i in tasks)picked.Add(@"2|\Microsoft\Windows\"+taskRows[i].Split('|')[0]);
+    string apps="Microsoft.Microsoft3DViewer Microsoft.BingSearch Microsoft.MicrosoftSolitaireCollection Microsoft.YourPhone Microsoft.WindowsCamera Microsoft.People Microsoft.MicrosoftOfficeHub";
+    if(!privacy)apps+=" Microsoft.ZuneMusic Microsoft.WindowsSoundRecorder";
+    if(index<=3)apps+=" Microsoft.GamingApp Microsoft.XboxApp";
+    foreach(string id in apps.Split(' '))picked.Add("3|"+id);
+}
+void CheckOtherTabs(int n){
+    if(n>5||n==0){if(picked.Count!=0)throw new Exception("Stale preset");return;}
+    if(picked.Contains("1|bthserv")!=(n==1)||picked.Contains("1|icssvc")!=(n!=1&&n!=3)||
+       picked.Contains("3|Microsoft.GamingApp")!=(n<=3)||picked.Contains("3|Microsoft.ZuneMusic")!=(n!=3)||
+       picked.Contains(@"2|\Microsoft\Windows\NetTrace\GatherNetworkInfo")!=(n==1||n==3)||
+       picked.Contains("3|Microsoft.Windows.Photos")||picked.Contains("1|wuauserv"))throw new Exception("Mapping");
+}
+
+ComboBox presets,showChoices;
+int templateIndex;
+bool syncing;
+ComboBox PresetDrop(string[] names,int index,int width,string label){
+    var box=new ComboBox{ItemsSource=names,SelectedIndex=index,Width=width,Height=29,FontSize=12,Margin=new Thickness(0,0,9,0)};
+    StylePicker(box);System.Windows.Automation.AutomationProperties.SetName(box,label);return box;
+}
+void SetPreset(int index){
+    syncing=true;
+    templateIndex=index;
+    presets.SelectedIndex=index;
+    syncing=false;
+}
+void PresetBar(WrapPanel bar){
+    string[] names={L("Leer","Clear"),"Best Performance","Maximum Battery Life","Maximum Privacy",L("Empfohlen","Recommended"),"Ultimate Performance",L("Alltag","Everyday"),"Gaming",L("Privatsphäre","Privacy"),L("Eigene Auswahl","Custom selection")};
+    presets=PresetDrop(names,templateIndex,204,L("Vorlagen","Presets"));
+    showChoices=PresetDrop(new[]{L("Alle","All"),L("Angehakt","Checked"),L("Nicht angehakt","Unchecked")},0,150,L("Anzeige","View"));
+    presets.ToolTip=L("Ersetzt die Auswahl in allen Reitern. Erst Anwenden ändert Windows.","Replaces selections across all tabs. Only Apply changes Windows.");
+    showChoices.SelectionChanged+=(o,e)=>{if(!syncing&&o==showChoices)FilterTweaks();};
+    presets.SelectionChanged+=(o,e)=>{
+        if(syncing||o!=presets||presets.SelectedIndex<0)return;
+        int n=presets.SelectedIndex;
+        if(n==templateIds.Length){SetPreset(templateIndex);return;}
+        syncing=true;showChoices.SelectedIndex=0;findTweak.Clear();syncing=false;
+        MarkOtherTabs(n);Choose("",templateIds[n]);
+        SetPreset(n);
+        foreach(var section in sections)section.Open=n==0?section==sections[0]:section.Ids.Any(i=>checks[i].IsChecked==true);
+        FilterTweaks();scroll.ScrollToTop();
+    };
+    bar.Children.Add(presets);bar.Children.Add(showChoices);
+}
+void CheckPresets(){
+    if(Selected().Length!=0||presets.SelectedIndex!=0)throw new Exception("Default");
+    int history=History().Length;
+    for(int n=1;n<templateIds.Length;n++){
+        presets.SelectedIndex=n;CheckOtherTabs(n);
+        if(!Selected().OrderBy(i=>i).SequenceEqual(templateIds[n]))throw new Exception("Preset "+n);
+        for(int mode=1;mode<=2;mode++){
+            showChoices.SelectedIndex=mode;
+            foreach(var pair in checks)
+                if((pair.Value.Visibility==Visibility.Visible)!=((pair.Value.IsChecked==true)==(mode==1)))throw new Exception("Filter");
+        }
+    }
+    presets.SelectedIndex=4;showChoices.SelectedIndex=1;UpdateLayout();Capture("Presets.png");
+    checks[0].IsChecked=false;
+    if(checks[0].Visibility==Visibility.Visible||templateIndex!=templateIds.Length)throw new Exception("Customize");
+    presets.SelectedIndex=0;CheckOtherTabs(0);
+    if(Selected().Length!=0||applyButton.IsEnabled||history!=History().Length)throw new Exception("Clear");
+    UpdateLayout();Capture("Empty.png");
+}
+
 static bool githubCheck=true;
 string newer="";
 B releaseHint;
@@ -844,42 +1666,48 @@ void TestRelease(){
     if(releaseHint.Visibility!=Visibility.Collapsed)throw new Exception("off");
     newer="";githubCheck=true;ShowRelease();
 }
-
 void Tune(){beforeFilter=null;AddSearch();
 int[] prior=Selected();string previous=profileName;
-var bar=new WrapPanel{Margin=new Thickness(0,0,0,12)};
+var bar=new WrapPanel{Margin=new Thickness(0,0,0,5)};
 
-var label=T(L("Vorlagen","Presets"),14,"586579");label.Margin=new Thickness(0,11,15,0);bar.Children.Add(label);
-bar.Children.Add(Btn(L("Alltag","Everyday"),()=>Choose(L("Alltag","Everyday"),0,2,10,13,14)));
-bar.Children.Add(Btn("Gaming",()=>Choose("Gaming",4,8,9,20)));
-bar.Children.Add(Btn(L("Privatsphäre","Privacy"),()=>Choose(L("Privatsphäre","Privacy"),10,11,12,13,14,15,16)));
+var label=T(L("Vorlagen","Presets"),12,"586579");label.Margin=new Thickness(0,7,10,0);bar.Children.Add(label);
+PresetBar(bar);
+details=new CheckBox{Content=L("Erklärungen anzeigen","Show descriptions"),IsChecked=explanations,FontSize=12,Foreground=C("202732"),VerticalContentAlignment=VerticalAlignment.Center,Margin=new Thickness(15,7,0,0)};
+details.Click+=(o,e)=>{explanations=details.IsChecked==true;foreach(var cb in checks.Values)((StackPanel)cb.Content).Children[1].Visibility=explanations?Visibility.Visible:Visibility.Collapsed;};
+bar.Children.Add(details);
 body.Children.Add(bar);
 var controls=new DockPanel();
 summary=T("",13,"586579");summary.VerticalAlignment=VerticalAlignment.Center;summary.TextWrapping=TextWrapping.NoWrap;summary.TextTrimming=TextTrimming.CharacterEllipsis;
-applyButton=Btn(L("Anwenden","Apply"),Preview,true);applyButton.FontWeight=FontWeights.SemiBold;applyButton.Padding=new Thickness(24,11,24,11);
+applyButton=Btn(L("Alle anwenden","Apply all"),ApplyAll,true);applyButton.FontWeight=FontWeights.SemiBold;CompactButton(applyButton);applyButton.Padding=new Thickness(18,7,18,7);
 DockPanel.SetDock(applyButton,Dock.Right);controls.Children.Add(applyButton);
-foreach(var b in new[]{Btn(L("Profil laden…","Load profile…"),OpenProfile),Btn(L("Profil speichern…","Save profile…"),SaveProfile)}){
-DockPanel.SetDock(b,Dock.Left);controls.Children.Add(b);}
+foreach(var b in new[]{Btn(L("Profil laden…","Load profile…"),OpenProfile),Btn(L("Registry-Profil speichern…","Save registry profile…"),SaveProfile)}){
+CompactButton(b);DockPanel.SetDock(b,Dock.Left);controls.Children.Add(b);}
 summary.Margin=new Thickness(12,0,12,0);controls.Children.Add(summary);footer.Child=controls;
 checks.Clear();
 
 
 for(int i=0;i<defs.Length;i++){
+if(i==40)SectionStart(L("Desktop-Symbole","Desktop icons"));
+if(i==45)SectionStart(L("Klassische Taskleiste","Classic taskbar"));
+if(i==48)SectionStart(L("Tastatur und Region","Keyboard and region"));
+if(i==54)SectionStart(L("Explorer und Verlauf","Explorer and history"));
+if(i==60)SectionStart(L("Diagnose und Fehlerberichte","Diagnostics and error reporting"));
 if(i==33)SectionStart(L("Taskleiste und Explorer aufräumen","Simplify the taskbar and Explorer"));if(i==21)SectionStart(L("Weitere Explorer- und Desktopoptionen","More Explorer and desktop settings"));if(i==0||i==8||i==10||i==17)SectionStart(i==0?L("Explorer & Design","Explorer & appearance"):i==8?L("Gaming","Gaming"):i==10?L("Datenschutz","Privacy"):L("Eingabe & Bewegung","Input & motion"));
-var d=D(i);var box=new CheckBox{Foreground=C("222B39"),Content=d[0],Margin=new Thickness(10,9,0,9),ToolTip=@"HKCU\"+Key(i)+"\n"+d[2]+" → "+d[3]};
-try{if(Read(i)==d[3]){box.Content+=L("    ✓ gesetzt","    ✓ applied");box.Foreground=C("2554A4");}}catch{box.IsEnabled=false;box.Content+=L("   gesperrt","   locked");}
+var d=D(i);var box=new CheckBox{Foreground=C("222B39"),Content=d[0],Margin=new Thickness(10,0,0,0),Padding=new Thickness(4,3,0,3),VerticalContentAlignment=VerticalAlignment.Center,ToolTip=@"HKCU\"+Key(i)+"\n"+d[2]+" → "+d[3]};
+try{if(!test&&i>=40)CheckWritable(i);var old=Read(i);string target=Goal(i,old);box.ToolTip=@"HKCU\"+Key(i)+"\n"+d[2]+" → "+target;if(old==target){box.Content+=L("    ✓ gesetzt","    ✓ applied");box.Foreground=C("2554A4");}}catch{box.IsEnabled=false;box.Content+=L("   gesperrt","   locked");}
 var panel=new StackPanel();
-var title=T(box.Content.ToString(),14);title.Foreground=box.Foreground;title.Margin=new Thickness(0);
+var title=T(box.Content.ToString(),12);title.Foreground=box.Foreground;title.Margin=new Thickness(0);
 panel.Children.Add(title);
-var hint=T(Explain(i),12,"58657A");hint.Margin=new Thickness(0,3,0,0);panel.Children.Add(hint);
+var hint=T(Explain(i),12,"58657A");hint.Margin=new Thickness(0,2,0,2);hint.Visibility=explanations?Visibility.Visible:Visibility.Collapsed;panel.Children.Add(hint);
+box.ToolTip=Explain(i)+"\n"+box.ToolTip;ToolTipService.SetShowOnDisabled(box,true);
 box.HorizontalContentAlignment=HorizontalAlignment.Stretch;box.Content=panel;
 System.Windows.Automation.AutomationProperties.SetName(box,d[0]);
 System.Windows.Automation.AutomationProperties.SetHelpText(box,Explain(i));
 checks[i]=box;box.Checked+=boxChange;box.Unchecked+=boxChange;sections.Last().Ids.Add(i);sections.Last().Items.Children.Add(box);}
-FilterTweaks();Choose(previous,prior);}void boxChange(object sender,RoutedEventArgs e){if(!selecting){profileName="";RefreshChoice();}}
+int savedIndex=templateIndex;Choose(previous,prior);SetPreset(savedIndex);}void boxChange(object sender,RoutedEventArgs e){if(!selecting){profileName="";SetPreset(Selected().Length==0&&picked.Count==0?0:templateIds.Length);RefreshChoice();FilterTweaks();}}
 void Preview(){
-var ids=Selected().Where(i=>Read(i)!=D(i)[3]).ToArray();if(ids.Length==0){Info(L("Keine offenen Änderungen ausgewählt.","No pending changes selected."));return;}
-if(Ask(string.Join("\n",ids.Select(i=>D(i)[0]+"   "+Read(i)+" → "+D(i)[3]))+L("\n\n– bedeutet nicht gesetzt. Werte sichern und übernehmen?\nManche Änderungen erfordern eine erneute Anmeldung.","\n\nA dash means unset. Back up and apply these values?\nSome changes require signing out."))){if(Apply(ids))Page(6);}}
+var ids=Selected().Where(i=>Read(i)!=Goal(i,Read(i))).ToArray();if(ids.Length==0){Info(L("Keine offenen Änderungen ausgewählt.","No pending changes selected."));return;}
+if(test||ReviewBatch(L("Registry prüfen","Review registry"),string.Join("\n",ids.Select(i=>D(i)[0]+"   "+Read(i)+" → "+Goal(i,Read(i))))+L("\n\n– bedeutet nicht gesetzt. Werte sichern und übernehmen?\nManche Änderungen erfordern eine erneute Anmeldung.","\n\nA dash means unset. Back up and apply these values?\nSome changes require signing out."),true,L("Anwenden","Apply"))){if(Apply(ids))Page(6);}}
 
 
 
@@ -888,18 +1716,18 @@ static string Sys(string s){return Path.Combine(Environment.SystemDirectory,s);}
 void Tool(string name,string hint,string target,string args="",bool admin=false){
 Row(name,hint,Btn(admin?L("Als Admin","Run as admin"):L("Öffnen","Open"),()=>{if(!admin||Ask(name+L(" starten?\n"," – start?\n")+hint+"\n"+args))Run(target.Contains(":")?target:Sys(target),args,admin);}));}
 void Service(string id,string hint){
-try{using(var sc=new ServiceController(id)){
+if(test){BatchRow(id,id,hint,true,"3");return;}try{using(var sc=new ServiceController(id)){
 bool on=sc.Status==ServiceControllerStatus.Running;
 var mode=new ComboBox{Width=112,VerticalAlignment=VerticalAlignment.Center,Padding=new Thickness(4),ItemsSource=new[]{L("Starttyp …","Startup type…"),L("Automatisch","Automatic"),L("Manuell","Manual"),L("Deaktiviert","Disabled")},SelectedIndex=0};
 mode.SelectionChanged+=(sender,ev)=>{int choice=mode.SelectedIndex;if(choice<1)return;string label=mode.SelectedItem.ToString();mode.SelectedIndex=0;
 try{if(Ask(id+L(" beim Systemstart: "," at startup: ")+label+"?\n"+hint+L("\nBisheriger Startwert: ","\nPrevious startup value: ")+Registry.GetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\"+id,"Start","?")+L(" (2 automatisch, 3 manuell, 4 deaktiviert).\nKeine Profilsicherung. Windows kann die Änderung ablehnen."," (2 automatic, 3 manual, 4 disabled).\nNo profile backup. Windows may reject this change.")))Run(PS,"-NoProfile -NoExit -Command \"Set-Service -Name "+id+" -StartupType "+new[]{"","Automatic","Manual","Disabled"}[choice]+" -ErrorAction Stop; Get-Service "+id+" | Select-Object Name,StartType\"",true);}catch(Exception ex){Info(ex.Message);}};
 string start=Convert.ToString(Registry.GetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\"+id,"Start","?"));
 
-Row(sc.DisplayName,hint+" · "+sc.Status+" · "+(start=="2"?L("Automatisch","Automatic"):start=="3"?L("Manuell","Manual"):start=="4"?L("Deaktiviert","Disabled"):L("Unbekannt","Unknown")),mode,Btn(on?L("Stoppen","Stop"):L("Starten","Start"),()=>{
+BatchRow(id,sc.DisplayName,hint+" · "+sc.Status+" · "+(start=="2"?L("Automatisch","Automatic"):start=="3"?L("Manuell","Manual"):start=="4"?L("Deaktiviert","Disabled"):L("Unbekannt","Unknown")),start=="2"||start=="3",start,mode,Btn(on?L("Stoppen","Stop"):L("Starten","Start"),()=>{
 if(Ask(hint+"\n"+id+L(" einmalig "," – ")+(on?L("stoppen","stop"):L("starten","start"))+L("? Der Starttyp bleibt erhalten.","? Startup type will stay the same."))){
-if(!Protect())return;var p=Process.Start(new ProcessStartInfo(Sys("sc.exe"),(on?"stop ":"start ")+id){UseShellExecute=true,Verb="runas"});
-p.EnableRaisingEvents=true;p.Exited+=(o,e)=>Dispatcher.BeginInvoke(new Action(()=>{if(p.ExitCode!=0)Info(L("Dienst meldet Fehler ","Service error ")+p.ExitCode);Page(2);}));}}));}}
-catch{Row(id,L("Dienst nicht verfügbar","Service unavailable"));}}
+if(!Protect(true)||test)return;var p=Process.Start(new ProcessStartInfo(Sys("sc.exe"),(on?"stop ":"start ")+id){UseShellExecute=true,Verb="runas"});
+p.EnableRaisingEvents=true;p.Exited+=(o,e)=>Dispatcher.BeginInvoke(new Action(()=>{if(p.ExitCode!=0)Info(L("Dienst meldet Fehler ","Service error ")+p.ExitCode);if(current==2||(current==1&&category==1))Page(current);}));}}));}}
+catch{BatchRow(id,id,L("Dienst nicht verfügbar","Service unavailable"),false,null);}}
 static double UsedPart(long total,long free){
 return total<=0?0:Math.Max(0,Math.Min(1,1.0-(double)free/total));}
 static string Space(long bytes){
@@ -974,20 +1802,20 @@ File.WriteAllText("drives.txt","Drives: "+meters.Count+" / Animation: "+SystemPa
 Capture("Ashbyte-Overview.png");}
 
 void Page(int n){if(busy){Info(L("Bitte den laufenden Auftrag abwarten.","Please wait for the current operation."));return;}
-footer.Visibility=(n==1||n==4)?Visibility.Visible:Visibility.Collapsed;current=n;gear.Background=C(n==8?"CFDEF7":"E9EDF2");protection.Text=(n==4||n==9)?L("Software · WinGet","Software · WinGet"):State();body.Children.Clear();scroll.ScrollToTop();for(int i=0;i<tabs.Count;i++){tabs[i].Background=C(i==(n==9?4:n)?"CFDEF7":"E9EDF2");tabs[i].Foreground=C(i==(n==9?4:n)?"154899":"39475B");}
-body.Children.Add(T(pages[n==9?4:n],27));body.Children.Add(T(new[]{L("Dein PC auf einen Blick","Your PC at a glance"),L("Lade ein Profil oder wähle Optionen aus. Vor dem Anwenden siehst du alle Änderungen.","Load a profile or choose options. Review changes before applying them."),L("Der Starttyp gilt dauerhaft. Für den aktuellen Status erneut auf Dienste klicken.","Startup types persist. Click Services again to refresh."),L("Windows zeigt die Details vor dem Entfernen an.","Windows shows details before removal."),L("108 Programme in 12 Kategorien. Lizenzfragen im WinGet-Terminal bestätigen.","108 apps in 12 categories. Review license prompts in the WinGet terminal."),L("Externe Windows-Fenster verwalten ihre Änderungen selbst.","Changes made in external Windows tools are managed separately."),L("Gesicherte Registry-Werte dieses Benutzerkontos.","Registry backups for this user account."),L("Energiepläne und laufende Programme. Änderungen gelten außerhalb des Profilverlaufs.","Power plans and running applications. Changes are outside profile history."),L("Deine Auswahl wird auf diesem PC gespeichert.","Your preferences are saved on this PC."),L("Neue Versionen installierter Programme aus der WinGet-Quelle. Ashbyte selbst ist ausgeschlossen.","New versions of installed apps from the WinGet source. Ashbyte itself is excluded.")}[n]+"\n",14,"57677D"));
+epoch++;bulk.Clear();footer.Visibility=(n==1||n==4)?Visibility.Visible:Visibility.Collapsed;current=n;gear.Background=C(n==8?"CFDEF7":"E9EDF2");protection.Text=(n==4||n==9)?L("Software · WinGet","Software · WinGet"):State();body.Children.Clear();scroll.ScrollToTop();for(int i=0;i<tabs.Count;i++){tabs[i].Background=C(i==(n==9?4:n)?"CFDEF7":"E9EDF2");tabs[i].Foreground=C(i==(n==9?4:n)?"154899":"39475B");}
+body.Margin=n==1?new Thickness(25,6,25,10):new Thickness(25,20,25,24);footer.Padding=n==1?new Thickness(18,5,18,5):new Thickness(18,12,18,12);
+body.Children.Add(T(pages[n==9?4:n],n==1?20:27));if(n!=1)body.Children.Add(T(new[]{L("Dein PC auf einen Blick","Your PC at a glance"),L("Vorlagen können Apps zum Entfernen markieren. Alle Reiter werden gemeinsam geprüft.","Presets can select apps for removal. All tabs are reviewed together."),L("Der Starttyp gilt dauerhaft. Für den aktuellen Status erneut auf Dienste klicken.","Startup types persist. Click Services again to refresh."),L("Windows zeigt die Details vor dem Entfernen an.","Windows shows details before removal."),L("108 Programme in 12 Kategorien. Lizenzfragen im WinGet-Terminal bestätigen.","108 apps in 12 categories. Review license prompts in the WinGet terminal."),L("Externe Windows-Fenster verwalten ihre Änderungen selbst.","Changes made in external Windows tools are managed separately."),L("Gesicherte Registry-Werte dieses Benutzerkontos.","Registry backups for this user account."),L("Energiepläne und laufende Programme. Änderungen gelten außerhalb des Profilverlaufs.","Power plans and running applications. Changes are outside profile history."),L("Deine Auswahl wird auf diesem PC gespeichert.","Your preferences are saved on this PC."),L("Neue Versionen installierter Programme aus der WinGet-Quelle. Ashbyte selbst ist ausgeschlossen.","New versions of installed apps from the WinGet source. Ashbyte itself is excluded.")}[n]+"\n",14,"57677D"));
 switch(n){
 case 8:Settings();break;case 9:SoftwareTabs(true);Updates();break;case 0:
 DiskPanel();
 Label(L("Schnellzugriff","Quick access"));
-Row(L("Dein Profil","Your profile"),L("40 Optionen für Windows, Gaming und Datenschutz","40 Windows, gaming and privacy options"),Btn(L("Anpassen","Customize"),()=>Page(1),true));
+Row(L("Dein Profil","Your profile"),L("63 Optionen für Windows, Gaming und Datenschutz","63 Windows, gaming and privacy options"),Btn(L("Anpassen","Customize"),()=>{category=0;Page(1);},true));
 Row(L("Speicher aufräumen","Free up storage"),L("Apps entfernen und temporäre Dateien prüfen","Remove apps and review temporary files"),Btn(L("Ansehen","Review"),()=>Page(3)));
 Tool(L("Energie & Akku","Power & battery"),L("Leistungsmodus oder Energiesparen auswählen","Select performance or energy saving mode"),"ms-settings:powersleep");
 Tool(L("Autostart","Startup apps"),L("Programme beim Anmelden verwalten","Manage apps launched at sign-in"),"ms-settings:startupapps");break;
-case 1:Tune();break;
+case 1:Hub();break;
 case 2:
-Service("WSearch",L("Stopp unterbricht die Suchindizierung","Stopping pauses search indexing"));Service("Spooler",L("Stopp unterbricht Druckaufträge","Stopping interrupts print jobs"));Service("SysMain",L("Stopp unterbricht das Vorladen von Apps","Stopping pauses app preloading"));Service("XblAuthManager",L("Stopp kann Xbox-Anmeldungen verhindern","Stopping may prevent Xbox sign-in"));Service("MapsBroker",L("Stopp pausiert Offlinekarten-Updates","Stopping pauses offline map updates"));Tool(L("Alle Dienste","All services"),L("Starttyp und Abhängigkeiten verwalten","Manage startup types and dependencies"),"services.msc");break;
-case 3:
+LocalServices();break;case 3:
 Tool(L("Installierte Apps","Installed apps"),L("Vorinstallierte und eigene Apps deinstallieren","Uninstall built-in and user apps"),"ms-settings:appsfeatures");
 Tool(L("Speicheroptimierung","Storage Sense"),L("Temporäre Dateien und automatische Bereinigung","Temporary files and automatic cleanup"),"ms-settings:storagesense");
 Tool(L("Datenträgerbereinigung","Disk Cleanup"),L("Dateikategorien selbst auswählen","Select file categories"),"cleanmgr.exe");
@@ -1104,6 +1932,11 @@ static string PS=Sys(@"WindowsPowerShell\v1.0\powershell.exe");
 void Script(string title,string hint,string command,bool admin=false){
 Row(title,hint,Btn(L("Starten","Start"),()=>{if(Ask(title+"?\n"+hint))Run(PS,"-NoProfile -NoExit -Command \""+command+"\"",admin);}));}
 void Energy(){
+Label(L("Ruhezustand und CPU","Hibernation and CPU"));
+Script(L("Ruhezustand deaktivieren","Disable hibernation"),L("Deaktiviert auch den Schnellstart. Systemweit, außerhalb des Profilverlaufs.","Also disables Fast Startup. System-wide, outside profile history."),"powercfg /hibernate off",true);
+Script(L("Ruhezustand aktivieren","Enable hibernation"),L("Erstellt die Ruhezustandsdatei erneut, falls unterstützt.","Recreates the hibernation file if supported."),"powercfg /hibernate on",true);
+Script(L("CPU-Core-Parking ausschalten (Netzbetrieb)","Disable CPU core parking (AC)"),L("Setzt im aktiven Plan die Mindestzahl aktiver Kerne auf 100 %. Kann den Stromverbrauch erhöhen. Vorherigen Wert vorher notieren.","Sets minimum active cores to 100% in the current plan. May increase power usage. Note the previous value first."),"powercfg /qh SCHEME_CURRENT SUB_PROCESSOR CPMINCORES; if ($LASTEXITCODE -eq 0 -and (Read-Host '100%? [Y]') -eq 'Y'){powercfg /setacvalueindex SCHEME_CURRENT SUB_PROCESSOR CPMINCORES 100; if ($LASTEXITCODE -eq 0){powercfg /setactive SCHEME_CURRENT}}",true);
+Script(L("CPU-Core-Parking anpassen (Netzbetrieb)","Adjust CPU core parking (AC)"),L("Mindestanteil aktiver Kerne im aktiven Plan von 0 bis 100 Prozent einstellen.","Set the minimum share of active cores from 0 to 100 percent."),"$v=Read-Host 'Min. % (0-100)'; if($v -match '^([0-9]{1,2}|100)$'){powercfg /setacvalueindex SCHEME_CURRENT SUB_PROCESSOR CPMINCORES $v; if ($LASTEXITCODE -eq 0){powercfg /setactive SCHEME_CURRENT}}",true);
 Label(L("Energiepläne","Power plans"));
 foreach(string entry in new[]{"Ausbalanciert|SCHEME_BALANCED","Energiesparen|SCHEME_MAX","Höchstleistung|SCHEME_MIN"}){
 var d=entry.Split('|');Script(Translate(d[0]),L("Wechselt den aktiven Plan, falls auf diesem Gerät verfügbar.","Switches the active power plan if available."),@"powercfg /setactive "+d[1]+"; powercfg /getactivescheme");}
@@ -1118,12 +1951,58 @@ int self=Process.GetCurrentProcess().Id;foreach(var proc in Process.GetProcesses
 try{if(proc.Id!=self&&proc.MainWindowHandle!=IntPtr.Zero&&proc.ProcessName.ToLowerInvariant()!="explorer"){apps.Add(Tuple.Create(proc.WorkingSet64,proc.ProcessName,proc));continue;}}catch{}proc.Dispose();}
 foreach(var a in apps.OrderByDescending(x=>x.Item1).Take(15)){
 var proc=a.Item3;Row(a.Item2,(a.Item1>>20)+" MB",Btn(L("Schließen","Close"),()=>{if(Ask(a.Item2+L(" schließen? Bitte vorher Arbeit speichern."," – close? Save your work first."))&&!proc.CloseMainWindow())Info(L("Fenster nicht erreichbar.","Window unavailable."));}));}}
-void RemoveApps(){
+void RemoveApps(){BeginBatch(3);
+var appButtons=new List<KeyValuePair<string,B>>();
+Row(L("Pakete dieses Kontos","Current account packages"),L("App-Daten können verloren gehen. Keine Profilsicherung.","Local app data may be lost. Outside profiles."),Btn(L("Aktualisieren","Refresh"),()=>Page(current)),Btn("Windows",()=>Run("ms-settings:appsfeatures")));
+var note=T(L("Prüfe installierte Apps …","Checking installed apps …"),13,"586579");body.Children.Add(note);
 Label(L("Vorinstallierte Apps","Built-in apps"));
-foreach(var entry in new[]{"Cortana|Microsoft.549981C3F5F10","Clipchamp|Clipchamp.Clipchamp","Solitaire|Microsoft.MicrosoftSolitaireCollection","Nachrichten|Microsoft.BingNews","Wetter|Microsoft.BingWeather","Feedback-Hub|Microsoft.WindowsFeedbackHub","Erste Schritte|Microsoft.Getstarted","Karten|Microsoft.WindowsMaps","Personen|Microsoft.People","Xbox|Microsoft.GamingApp","Skype|Microsoft.SkypeApp","3D-Viewer|Microsoft.Microsoft3DViewer"}){
+foreach(var entry in appRows){
 string name=Translate(entry.Split('|')[0]),id=entry.Split('|')[1];
-Row(name,id,Btn(L("Entfernen","Remove"),()=>{if(Ask(name+L(" für dieses Konto entfernen? Lokale App-Daten können verloren gehen. Keine Sicherung. Zum Wiederinstallieren ggf. Microsoft Store verwenden."," – remove for this account? Local app data may be lost. No backup. Reinstall via Microsoft Store if available.")))Run(PS,"-NoProfile -NoExit -Command \"$a=Get-AppxPackage -Name '"+id+"'; if($a){$a | Remove-AppxPackage -ErrorAction Stop; 'Entfernt'}else{'Nicht installiert'}\"");}));}}
+var remove=Btn(L("Entfernen","Remove"),()=>{if(Ask(name+L(" für dieses Konto entfernen? Lokale App-Daten können verloren gehen. Keine Sicherung. Zum Wiederinstallieren ggf. Microsoft Store verwenden."," – remove for this account? Local app data may be lost. No backup. Reinstall via Microsoft Store if available.")))Run(PS,"-NoProfile -NoExit -Command \"$a=Get-AppxPackage -Name '"+id+"'; if($a){$a | Remove-AppxPackage -ErrorAction Stop; 'Entfernt'}else{'Nicht installiert'}\"");});remove.IsEnabled=false;appButtons.Add(new KeyValuePair<string,B>(id,remove));BatchRow(id,name.Contains(" / ")?name.Split((char)47)[en?1:0].Trim():name,id,false,null,remove);}
+CheckPackages(appButtons,note);
+if(test&&(appButtons.Count!=20||appButtons.Count(x=>x.Value.IsEnabled)!=3))throw new Exception("App inventory");}
+void LocalPolicy(string title,string hint,string path,string field,int value){
+    // All keys and values are fixed here. Do not replace existing policies.
+    string code=@"$ErrorActionPreference='Stop'
+$key='HKLM:\"+path+@"'
+$name='"+field+@"'
+$desired="+value+@"
+$marker='HKLM:\SOFTWARE\AshbyteLocal\Changes'
+$record=Get-ItemPropertyValue -Path $marker -Name $name -ErrorAction SilentlyContinue
+$exists=(Test-Path -LiteralPath $key) -and ((Get-Item -LiteralPath $key).GetValueNames() -contains $name)
+if($record -eq 1){
+ if(!$exists -or (Get-ItemPropertyValue -Path $key -Name $name) -ne $desired -or (Get-Item $key).GetValueKind($name) -ne 'DWord'){throw 'External change detected. No action taken.'}
+ if((Read-Host 'Reset / Zuruecksetzen? [Y]') -eq 'Y'){
+  Remove-ItemProperty -LiteralPath $key -Name $name
+  Remove-ItemProperty -LiteralPath $marker -Name $name
+  Write-Host 'OK'
+ }
+}else{
+ if($exists){throw 'Existing setting. No action taken.'}
+ if((Read-Host 'Apply / Anwenden? [Y]') -eq 'Y'){
+  if(!(Test-Path $key)){New-Item $key -Force | Out-Null}
+  if(!(Test-Path $marker)){New-Item $marker -Force | Out-Null}
+  New-ItemProperty -Path $key -Name $name -Value $desired -PropertyType DWord | Out-Null
+  try{New-ItemProperty -Path $marker -Name $name -Value 1 -PropertyType DWord | Out-Null}
+  catch{Remove-ItemProperty -LiteralPath $key -Name $name;throw}
+  Write-Host 'OK'
+ }
+}";
+    string message=hint+L(" Systemweit. Erneut starten zum Zurücksetzen. Bestehende Werte bleiben erhalten."," System-wide. Run again to reset. Existing settings are preserved.");
+    Row(title,message,Btn(L("Starten","Start"),()=>{if(Ask(title+"?\n"+message))Run(PS,"-NoProfile -NoExit -Command \""+code+"\"",true);}));
+}
 void More(){
+Label(L("Lokale Systemoptionen · Administrator","Local system options · administrator"));
+LocalPolicy(L("Sperrbildschirm überspringen","Skip lock screen"),L("Zeigt auf unterstützten Editionen direkt die Anmeldung. Die Kennwortabfrage bleibt bestehen.","Shows sign-in directly where supported. Authentication remains required."),@"SOFTWARE\Policies\Microsoft\Windows\Personalization","NoLockScreen",1);
+LocalPolicy(L("Cortana ausschalten (ältere Builds)","Disable Cortana (older builds)"),L("Wirkt nur auf Systemen mit Cortana. Windows-Suche bleibt aktiv.","Only affects builds with Cortana. Search stays available."),@"SOFTWARE\Policies\Microsoft\Windows\Windows Search","AllowCortana",0);
+LocalPolicy(L("Diagnosedaten auf erforderliche Daten begrenzen","Limit diagnostic data to required data"),L("Beschränkt die Übermittlung auf die Windows-Basisstufe, sofern unterstützt.","Limits Windows diagnostics to the basic level where supported."),@"SOFTWARE\Policies\Microsoft\Windows\DataCollection","AllowTelemetry",1);
+LocalPolicy(L("Administrative Laufwerksfreigaben deaktivieren","Disable administrative drive shares"),L("Für Windows-Clients nach Neustart. Kann Fernwartung und Sicherungen unterbrechen. IPC$ bleibt erhalten.","Windows clients after restart. Can interrupt remote management and backups. IPC$ remains."),@"SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters","AutoShareWks",0);
+Label(L("Windows-Einstellungen · manuell","Windows settings · manual"));
+Tool(L("Entwicklermodus","Developer mode"),L("Windows-Entwicklereinstellungen öffnen.","Open Windows developer settings."),"ms-settings:developers");
+Tool(L("Sperrbildschirm","Lock screen"),L("Hintergrund und Anmeldebild manuell auswählen.","Choose the lock screen and sign-in background."),"ms-settings:lockscreen");
+Tool(L("Diagnosedaten","Diagnostic data"),L("Optionale Datenübermittlung in Windows verwalten.","Manage optional diagnostic data in Windows."),"ms-settings:privacy-feedback");
+Tool(L("Freigaben prüfen","Review shares"),L("Lokale Freigaben anzeigen, sofern die Edition dies unterstützt.","View shared folders on supported editions."),"fsmgmt.msc");
+Tool(L("Erweiterter Start","Advanced startup"),L("Wiederherstellungsoptionen öffnen. Kein automatischer Neustart.","Open recovery options without restarting."),"ms-settings:recovery");
 Label(L("Schutz und Wartung","Security and maintenance"));
 Script(L("Defender-Schnellscan","Defender quick scan"),L("Startet Microsoft Defender, sofern aktiv.","Runs Microsoft Defender if enabled."),"Start-MpScan -ScanType QuickScan",true);
 Script(L("Vollständiger Virenscan","Full virus scan"),L("Kann mehrere Stunden dauern.","May take several hours."),"Start-MpScan -ScanType FullScan",true);

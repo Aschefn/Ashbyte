@@ -4,40 +4,36 @@
 
 **Windows gezielt anpassen und unerwünschte Funktionen abschalten.**
 
-Ashbyte bündelt 40 Einstellungen für Windows 10 und 11. Einige sind über mehrere Menüs verteilt, andere lassen sich in der Windows-Oberfläche nur eingeschränkt anpassen. Mit Ashbyte kannst du zum Beispiel die Menüverzögerung auf 150 Millisekunden setzen, ohne selbst die Registry zu bearbeiten.
+Ashbyte bündelt 63 Einstellungen für Windows 10 und 11. Einige sind über mehrere Menüs verteilt, andere lassen sich in der Windows-Oberfläche nur eingeschränkt anpassen. Mit Ashbyte kannst du zum Beispiel die Menüverzögerung auf 150 Millisekunden setzen, ohne selbst die Registry zu bearbeiten.
 
-**[Ashbyte-Setup.exe herunterladen](https://github.com/Aschefn/Ashbyte/releases/download/v1.0.4/Ashbyte-Setup.exe)** · [Version 1.0.4](https://github.com/Aschefn/Ashbyte/releases/tag/v1.0.4) · Windows x64 · [English](README.en.md)
+**[Ashbyte-Setup.exe herunterladen](https://github.com/Aschefn/Ashbyte/releases/download/v1.3.0/Ashbyte-Setup.exe)** · [Version 1.3.0](https://github.com/Aschefn/Ashbyte/releases/tag/v1.3.0) · Windows x64 · [English](README.en.md)
 
-![Ashbyte – Optimieren mit den Vorlagen Alltag, Gaming und Privatsphäre](docs/profiles.png)
+![Ashbyte – Funktionen im Überblick](docs/features.png)
 
-## Neu in Version 1.0.4
+*Die Grafik zeigt die Funktionen schematisch. Der Screenshot unten zeigt die Anwendung.*
 
-- **Sechs aufklappbare Kategorien** zeigen, wie viele Optionen ausgewählt sind.
-- **[Die Suche](docs/search.png)** durchsucht alle 40 Optionen samt Erklärungen. Treffer öffnen sich automatisch. Mit Esc kehrst du zur vorherigen Ansicht zurück. Auch ausgeblendete Auswahlen bleiben aktiv.
-- **Ashbyte-Updates** prüft beim Start auf GitHub, ob eine neuere Version vorliegt. Ein Klick auf den Hinweis öffnet die Release-Seite. Es wird nichts automatisch installiert. Über das Zahnrad kannst du die Prüfung unabhängig von WinGet ausschalten und die Release Notes lesen.
+## Neu in Version 1.3.0
 
-[Beispiel für eine geöffnete Kategorie](docs/options.png)
+Wähle unter **Optimieren → Registry** eine der fünf Vorlagen oder beginne mit einer leeren Auswahl. Passe einzelne Häkchen an und klicke auf **Alle anwenden**. Ashbyte prüft Registry, Dienste, geplante Aufgaben und Windows-Apps gemeinsam, auch wenn du die Reiter noch nicht geöffnet hast.
+
+![Ashbyte mit der Vorlage Ultimate Performance](docs/profiles.png)
 
 ## Was möchtest du ändern?
 
-| Bereich | Beispiele aus Ashbyte |
-| --- | --- |
-| Privatsphäre | Werbe-ID deaktivieren, Erfassung von App-Starts abschalten oder den automatischen Upload der Zwischenablage ausschalten |
-| Startmenü und Sperrbildschirm | App-Empfehlungen und Windows-Tipps reduzieren, zuletzt verwendete Dateien ausblenden |
-| Gaming und Eingabe | Spielaufzeichnung deaktivieren, Spielmodus aktivieren oder Mausbeschleunigung ausschalten |
-| Explorer und Desktop | Dateiendungen einblenden, Explorer in einem getrennten Prozess starten oder Fensteranimationen beim Minimieren abschalten |
+- **Explorer und Desktop** – Blende Dateiendungen ein oder öffne den Explorer direkt mit „Dieser PC“.
+- **Datenschutz** – Deaktiviere die Werbe-ID oder blende zuletzt verwendete Dateien aus.
+- **Gaming und Eingabe** – Schalte die Mausbeschleunigung aus oder passe die Spielaufzeichnung an.
+- **Eigene Profile** – Speichere Registry-Häkchen als Datei. Die Auswahl der anderen Reiter gehört nicht zur Profildatei.
 
-### Ein Profil für deinen PC
+### Vor dem Anwenden
 
-1. Öffne **Optimieren** und wähle **Alltag**, **Gaming** oder **Privatsphäre** als Ausgangspunkt.
-2. Passe die Auswahl an. Mit **Profil speichern** kannst du sie als `.ashbyte`-Datei aufbewahren und später wieder laden.
-3. Klicke auf **Anwenden** und prüfe die Vorschau. Ashbyte erstellt vor der Änderung einen Wiederherstellungspunkt. Kann Ashbyte den neuen Punkt nicht bestätigen, stoppt der Vorgang.
+Prüfe besonders die Liste der Apps. **Beim Entfernen können lokale App-Daten verloren gehen.** Auch das Deaktivieren von Diensten und Aufgaben kann Funktionen einschränken. Nach deiner Bestätigung erstellt und prüft Ashbyte einen Wiederherstellungspunkt. Dazu kann es den Computerschutz dauerhaft aktivieren und das Erstellungsintervall vorübergehend ändern.
 
-Im **Verlauf** kannst du gesicherte Einstellungen zurücksetzen. Welche Optionen wirken, hängt von der Windows-Version und den geltenden Richtlinien ab. Für den Wiederherstellungspunkt kann Ashbyte den Computerschutz dauerhaft aktivieren und das Erstellungsintervall vorübergehend ändern. Einzelne Aktionen benötigen Administratorrechte.
+Über **Registry sichern** speicherst du die 63 von Ashbyte verwalteten Werte. Der Verlauf kann nur Registry-Änderungen rückgängig machen. Ein Wiederherstellungspunkt ersetzt keine Datensicherung.
 
 ## Installation
 
-Lade die [EXE](https://github.com/Aschefn/Ashbyte/releases/download/v1.0.4/Ashbyte-Setup.exe) herunter und öffne sie lokal. Falls du **Code → Download ZIP** verwendest, entpacke das Archiv und starte **Ashbyte-Setup.exe** im Hauptordner. Das Setup installiert Ashbyte direkt unter `%LOCALAPPDATA%\Ashbyte` und erstellt einen Startmenüeintrag.
+Lade die [EXE](https://github.com/Aschefn/Ashbyte/releases/download/v1.3.0/Ashbyte-Setup.exe) herunter und öffne sie lokal. Falls du **Code → Download ZIP** verwendest, entpacke das Archiv und starte **Ashbyte-Setup.exe** im Hauptordner. Das Setup installiert Ashbyte direkt unter `%LOCALAPPDATA%\Ashbyte` und erstellt einen Startmenüeintrag.
 
 Ashbyte benötigt Windows 10 oder 11 (x64) mit .NET Framework 4.8. Die EXE ist unsigniert. Du kannst die Ausgabe von `Get-FileHash .\Ashbyte-Setup.exe -Algorithm SHA256` mit der [Prüfsumme](SHA256SUMS.txt) vergleichen.
 

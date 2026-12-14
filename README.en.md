@@ -2,34 +2,36 @@
 
 **Fine-tune Windows and turn off features you don't use.**
 
-Ashbyte brings 40 Windows 10 and 11 settings together, including options buried in different menus or only partly exposed in Settings. Set the menu delay to 150 milliseconds, for example, without editing the registry yourself.
+Ashbyte brings 63 Windows 10 and 11 settings together, including options buried in different menus or only partly exposed in Settings. Set the menu delay to 150 milliseconds, for example, without editing the registry yourself.
 
-**[Download Ashbyte-Setup.exe](https://github.com/Aschefn/Ashbyte/releases/download/v1.0.4/Ashbyte-Setup.exe)** · [Version 1.0.4](https://github.com/Aschefn/Ashbyte/releases/tag/v1.0.4) · Windows x64 · [Deutsch](README.md)
+**[Download Ashbyte-Setup.exe](https://github.com/Aschefn/Ashbyte/releases/download/v1.3.0/Ashbyte-Setup.exe)** · [Version 1.3.0](https://github.com/Aschefn/Ashbyte/releases/tag/v1.3.0) · Windows x64 · [Deutsch](README.md)
 
-![Ashbyte optimization profiles](docs/profiles.png)
+![Ashbyte feature illustration in German](docs/features.png)
 
-## New in 1.0.4
+*The graphic illustrates the main features. The screenshot below shows the actual application.*
 
-- Expand or collapse six categories with selection counts.
-- [Search](docs/search.png) all 40 tweaks and their descriptions. Results expand automatically. Press Esc to restore the previous view. Hidden selections stay active.
-- Ashbyte checks GitHub at startup for newer releases. The notification opens the release page without installing anything. Disable the check independently of WinGet in Settings, where you can also read the release notes.
+## New in 1.3.0
+
+Choose one of five presets or start with an empty selection. Adjust individual checkboxes and select **Apply all** to review registry changes, services, scheduled tasks and Windows apps together, even across tabs you have not opened.
+
+![Ashbyte with the Ultimate Performance preset](docs/profiles.png)
 
 ## What can you change?
 
-| Area | Examples |
-| --- | --- |
-| Privacy | Disable the advertising ID, app launch tracking or automatic clipboard uploads |
-| Start and lock screen | Reduce app suggestions and Windows tips or hide recent files |
-| Gaming and input | Disable game recording, enable Game Mode or turn off mouse acceleration |
-| Explorer and desktop | Show file extensions, run Explorer in a separate process or disable minimize animations |
+- Show file extensions or open File Explorer at This PC.
+- Disable the advertising ID or hide recently used files.
+- Adjust game recording or turn off mouse acceleration.
+- Save registry selections as a profile. Other tabs are excluded from profile files.
 
-Start with an everyday, gaming or privacy preset. Choose individual changes, save a reusable `.ashbyte` profile and review the preview before applying it. Ashbyte stops if it cannot verify a new restore point. You can undo saved settings in the history.
+### Before applying
 
-Results depend on your Windows version and policies. Ashbyte may enable System Protection permanently and temporarily change the restore point interval. Some actions require administrator rights.
+**Removing apps can permanently delete local data.** Disabling services and tasks can affect Windows features. After confirmation Ashbyte creates and verifies a restore point. This may enable System Protection permanently and temporarily change the creation interval.
+
+Registry backups cover the 63 values managed by Ashbyte. History can only undo registry changes. A restore point is not a full backup.
 
 ## Installation
 
-Run [Ashbyte-Setup.exe](https://github.com/Aschefn/Ashbyte/releases/download/v1.0.4/Ashbyte-Setup.exe) locally. If you use **Code → Download ZIP**, extract the archive first and run the EXE in the top-level folder. Setup installs directly to `%LOCALAPPDATA%\Ashbyte` and creates a Start menu shortcut.
+Run [Ashbyte-Setup.exe](https://github.com/Aschefn/Ashbyte/releases/download/v1.3.0/Ashbyte-Setup.exe) locally. If you use **Code → Download ZIP**, extract the archive first and run the EXE in the top-level folder. Setup installs directly to `%LOCALAPPDATA%\Ashbyte` and creates a Start menu shortcut.
 
 Requires Windows 10 or 11 x64 with .NET Framework 4.8. The EXE is unsigned. Compare `Get-FileHash .\Ashbyte-Setup.exe -Algorithm SHA256` with the [checksum](SHA256SUMS.txt).
 
