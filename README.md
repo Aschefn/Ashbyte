@@ -1,4 +1,4 @@
-![Ashbyte – make your PC great again](docs/banner.png)
+![Ashbyte – Hol mehr aus deinem PC heraus](docs/banner.png)
 
 # Ashbyte
 
@@ -6,17 +6,25 @@
 
 Ashbyte bündelt 63 Einstellungen für Windows 10 und 11. Einige sind über mehrere Menüs verteilt, andere lassen sich in der Windows-Oberfläche nur eingeschränkt anpassen. Mit Ashbyte kannst du zum Beispiel die Menüverzögerung auf 150 Millisekunden setzen, ohne selbst die Registry zu bearbeiten.
 
-**[Ashbyte-Setup.exe herunterladen](https://github.com/Aschefn/Ashbyte/releases/download/v1.3.0/Ashbyte-Setup.exe)** · [Version 1.3.0](https://github.com/Aschefn/Ashbyte/releases/tag/v1.3.0) · Windows x64 · [English](README.en.md)
+**[Ashbyte-Setup.exe herunterladen](https://github.com/Aschefn/Ashbyte/releases/download/v1.4.0/Ashbyte-Setup.exe)** · [Version 1.4.0](https://github.com/Aschefn/Ashbyte/releases/tag/v1.4.0) · Windows x64 · [English](README.en.md)
 
 ![Ashbyte – Funktionen im Überblick](docs/features.png)
 
 *Die Grafik zeigt die Funktionen schematisch. Der Screenshot unten zeigt die Anwendung.*
 
-## Neu in Version 1.3.0
+## Neu in Version 1.4.0
+
+Wenn ein WinGet-Update fehlschlägt oder die alte Version installiert bleibt, sucht Ashbyte nach einer passenden Store-Installation. Bei eindeutiger Zuordnung kann Ashbyte das Update einmal über die WinGet-Quelle msstore versuchen. Die Konsole bleibt sichtbar. Versionsprüfungen und Fehler findest du unter **Software → WinGet-Updates → Update-Protokoll öffnen**.
+
+![WinGet-Updates mit Beispieldaten](docs/updates.png)
+
+## Windows optimieren
 
 Wähle unter **Optimieren → Registry** eine der fünf Vorlagen oder beginne mit einer leeren Auswahl. Passe einzelne Häkchen an und klicke auf **Alle anwenden**. Ashbyte prüft Registry, Dienste, geplante Aufgaben und Windows-Apps gemeinsam, auch wenn du die Reiter noch nicht geöffnet hast.
 
 ![Ashbyte mit der Vorlage Ultimate Performance](docs/profiles.png)
+
+[Einstellungen suchen](docs/search.png) · [Erklärungen anzeigen](docs/options.png)
 
 ## Was möchtest du ändern?
 
@@ -33,7 +41,7 @@ Prüfe besonders die Liste der Apps. **Beim Entfernen können lokale App-Daten v
 
 ## Installation
 
-Lade die [EXE](https://github.com/Aschefn/Ashbyte/releases/download/v1.3.0/Ashbyte-Setup.exe) herunter und öffne sie lokal. Falls du **Code → Download ZIP** verwendest, entpacke das Archiv und starte **Ashbyte-Setup.exe** im Hauptordner. Das Setup installiert Ashbyte direkt unter `%LOCALAPPDATA%\Ashbyte` und erstellt einen Startmenüeintrag.
+Lade die [EXE](https://github.com/Aschefn/Ashbyte/releases/download/v1.4.0/Ashbyte-Setup.exe) herunter und öffne sie lokal. Falls du **Code → Download ZIP** verwendest, entpacke das Archiv und starte **Ashbyte-Setup.exe** im Hauptordner. Das Setup installiert Ashbyte direkt unter `%LOCALAPPDATA%\Ashbyte` und erstellt einen Startmenüeintrag.
 
 Ashbyte benötigt Windows 10 oder 11 (x64) mit .NET Framework 4.8. Die EXE ist unsigniert. Du kannst die Ausgabe von `Get-FileHash .\Ashbyte-Setup.exe -Algorithm SHA256` mit der [Prüfsumme](SHA256SUMS.txt) vergleichen.
 
@@ -43,7 +51,7 @@ Unter **Software** kannst du über WinGet Programme installieren und nach Update
 
 | Softwareauswahl | Sechs Farbstile in Hell und Dunkel |
 | --- | --- |
-| ![Software mit beispielhaften Update-Daten](docs/software.png) | ![Einstellungen im Farbstil Nordlicht](docs/themes.png) |
+| ![Softwarekatalog](docs/software.png) | ![Einstellungen im Dunkelmodus](docs/themes.png) |
 
 <details>
 <summary>Entfernen und selbst bauen</summary>

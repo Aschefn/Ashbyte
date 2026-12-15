@@ -152,31 +152,132 @@ void SoftwareTabs(bool updates){
     body.Children.Add(line);
 }
 
-async void RunUpdates(Upgrade[] jobs){
-    if(busy||scanning||jobs.Length==0||jobs.Any(x=>!pending.Contains(x)||IsSelf(x.Name,x.Id)||!ValidId(x.Id)))return;
-    Page(9);busy=true;stop=false;updateReport="";
-    var progress=T("",15);var cancel=Btn(L("Nach diesem Paket stoppen","Stop after this package"),()=>stop=true);
-    body.Children.Clear();body.Children.Add(T(L("Software aktualisieren","Updating apps"),25));body.Children.Add(progress);body.Children.Add(cancel);
-    try{
-        int index=0;
-        foreach(var job in jobs){
-            if(stop)break;
-            progress.Text=(++index)+" / "+jobs.Length+"    "+job.Name;
-            int result=test?Launch(job.Id,true):await System.Threading.Tasks.Task.Run(()=>Launch(job.Id,true));
-            if(result==0)pending.Remove(job);
-            updateReport+=job.Name+"   "+(result==0?L("Aktualisiert","Updated"):L("Nicht aktualisiert","Not updated")+" (0x"+result.ToString("X8")+")")+"\n";
-        }
-    }catch(Exception e){updateReport+=e.Message;}
-    finally{busy=false;Page(9);Scan();}
+
+static string LogPath{get{return Path.Combine(home,"Updates.log");}}
+static string UpdateReason(int code){
+ switch((uint)code){
+ case 0:return L("Befehl erfolgreich","Command succeeded");
+ case 0x80070002:return L("Datei oder Paket bei der Registrierung nicht gefunden","File or package missing during registration");
+ case 0x80073D02:return L("App noch geöffnet. Vollständig beenden.","App still running. Quit it completely.");
+ case 0x8A15002B:return L("Kein passendes Upgrade verfügbar","No applicable upgrade");
+ case 0x8A150014:return L("Keine passende Installation gefunden","No matching installation");
+ case 0x80070005:return L("Zugriff verweigert","Access denied");
+ case 0x800704C7:return L("Abgebrochen","Cancelled");
+ default:return L("Update fehlgeschlagen","Update failed");
+ }
 }
+static bool StoreId(string id){return System.Text.RegularExpressions.Regex.IsMatch(id,@"\A[0-9A-Z]{12}\z");}
+static string Listing(string source,string id){
+ string args="list --source "+source+" --disable-interactivity"+(id==""?"":" --exact --id "+id);
+ var info=new ProcessStartInfo(wing,args){UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true,StandardOutputEncoding=System.Text.Encoding.UTF8,StandardErrorEncoding=System.Text.Encoding.UTF8,WorkingDirectory=Environment.SystemDirectory};
+ using(var p=Process.Start(info)){
+ p.StandardInput.Close();var output=p.StandardOutput.ReadToEndAsync();var error=p.StandardError.ReadToEndAsync();
+ if(!p.WaitForExit(90000)){try{p.Kill();}catch{}throw new System.TimeoutException(L("Zeitüberschreitung","Timed out"));}
+ error.Wait();if(p.ExitCode==unchecked((int)0x8A150014))return "";
+ if(p.ExitCode!=0)throw new Exception(source+" · "+UpdateReason(p.ExitCode)+" (0x"+p.ExitCode.ToString("X8")+")");
+ return System.Text.RegularExpressions.Regex.Replace(output.Result,@"\x1b\[[0-9;?]*[ -/]*[@-~]","").Replace('\r','\n');
+ }
+}
+static string Installed(string output,string id){
+ var matches=System.Text.RegularExpressions.Regex.Matches(output,@"(?im)^[^\n]+?[ \t]+"+System.Text.RegularExpressions.Regex.Escape(id)+@"[ \t]+([0-9][^\s]*)");
+ return matches.Count==1&&!matches[0].Groups[1].Value.Contains("…")?matches[0].Groups[1].Value:"";
+}
+static string StoreMatch(Upgrade job,string output){
+ if(job.Name.Contains("…")||job.Name.Contains("...")||!System.Text.RegularExpressions.Regex.IsMatch(job.Old,@"^\d"))return "";
+ var rows=System.Text.RegularExpressions.Regex.Matches(output,@"(?im)^[ \t]*"+System.Text.RegularExpressions.Regex.Escape(job.Name)+@"[ \t]+([A-Z0-9]{12})[ \t]+(\S+)");
+ if(rows.Count!=1||rows[0].Groups[2].Value!=job.Old)return "";
+ string key=rows[0].Groups[1].Value.ToUpperInvariant();
+ if(job.Id=="OpenAI.ChatGPT"&&key!="9PLM9XGG6VKS")return "";
+ return key;
+}
+static bool Changed(Upgrade job,string version){
+ Version oldV,newV;
+ if(Version.TryParse(job.Old,out oldV)&&Version.TryParse(version,out newV))return newV>oldV;
+ return version!=""&&version==job.New&&version!=job.Old;
+}
+static bool MayRetry(int code){
+ return code!=unchecked((int)0x800704C7)&&code!=unchecked((int)0xC000013A)&&code!=1602&&code!=3010&&code!=1641;
+}
+static string Perform(Upgrade job,Func<string,string,int> execute,Func<string,string,string> list,Action<string> stage){
+ var lines=new List<string>();
+ string source="winget",key=job.Id;
+ for(int attempt=0;attempt<2;attempt++){
+ string title=attempt==0?"WinGet":"Microsoft Store";
+ stage(title);
+ int code=execute(source,key);
+ lines.Add(title+" · "+UpdateReason(code)+" (0x"+code.ToString("X8")+")");
+ stage(L("Version prüfen","Checking version"));
+ string now="";
+ try{now=Installed(list(source,key),key);if(attempt==1&&now=="")now=Installed(list("winget",job.Id),job.Id);}
+ catch(Exception e){lines.Add(e.Message);}
+ if(Changed(job,now)){lines.Add(L("Installiert","Installed")+" · "+job.Old+" → "+now);break;}
+ lines.Add(now==""?L("Version nicht bestätigt","Version unverified"):L("Installiert","Installed")+" · "+now);
+ if(attempt==1||!MayRetry(code)||(code==0&&now!=job.Old)||(now!=""&&now!=job.Old))break;
+ stage(L("Microsoft Store prüfen","Checking Microsoft Store"));
+ try{
+ source="msstore";
+ if(job.Id=="OpenAI.ChatGPT"&&ChatPackage(job.Old))key="9PLM9XGG6VKS";
+ else key=StoreMatch(job,list(source,""));
+ if(key==""){lines.Add(L("Keine eindeutige Store-Zuordnung. Kein zweiter Versuch.","No unique Store match. Skipped retry."));break;}
+ lines.Add("Store-ID · "+key);
+ }catch(Exception e){lines.Add(L("Store-Prüfung fehlgeschlagen · ","Store lookup failed · ")+e.Message);break;}
+ }
+ return String.Join("\n",lines);
+}
+static bool ChatPackage(string version){
+ if(test)return false;
+ using(var key=Registry.CurrentUser.OpenSubKey(@"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages")){
+ return key!=null&&key.GetSubKeyNames().Any(n=>n.StartsWith("OpenAI.Codex_"+version+"_")&&n.EndsWith("__2p2nqsd0c76g0"));
+ }
+}
+static int ConsoleRun(string source,string id){
+ using(var p=Process.Start(UpgradeConsole(wing,id,source))){p.WaitForExit();return p.ExitCode;}
+}
+
+async void RunUpdates(Upgrade[] jobs){
+ if(busy||scanning||jobs.Length==0||jobs.Any(x=>!pending.Contains(x)||IsSelf(x.Name,x.Id)||!ValidId(x.Id)))return;
+ Page(9);busy=true;stop=false;updateReport="";
+ var progress=T("",15);var cancel=Btn(L("Nach diesem Paket stoppen","Stop after this package"),()=>stop=true);
+ body.Children.Clear();body.Children.Add(T(L("Software aktualisieren","Updating apps"),25));body.Children.Add(progress);body.Children.Add(cancel);
+ try{
+ int index=0;
+ foreach(var job in jobs){
+ if(stop)break;
+ string label=(++index)+" / "+jobs.Length+"    "+job.Name+" · ";
+ string result;
+ try{
+ if(test)result=Perform(job,(src,id)=>Launch(id,true),(src,id)=>src=="msstore"?"":job.Name+"  "+id+"  "+(job.Id=="Mozilla.Firefox"?job.Old:job.New),v=>{});
+ else result=await System.Threading.Tasks.Task.Run(()=>Perform(job,ConsoleRun,Listing,v=>Dispatcher.Invoke(new Action(()=>progress.Text=label+v))));
+ }catch(Exception e){result=e.Message;}
+ updateReport+=job.Name+"\n"+result+"\n\n";
+ if(test){if(result.Contains(" → "))pending.Remove(job);}
+ else try{
+ if(File.Exists(LogPath)&&new FileInfo(LogPath).Length>1048576)File.Copy(LogPath,LogPath+".old",true);
+ if(File.Exists(LogPath)&&new FileInfo(LogPath).Length>1048576)File.WriteAllText(LogPath,"");
+ File.AppendAllText(LogPath,DateTime.Now.ToString("s")+" "+job.Id+" "+job.Old+" → "+job.New+"\n"+result+"\n\n");
+ }catch{updateReport+=L("Protokoll nicht verfügbar.\n","Log unavailable.\n");}
+ }
+ }finally{busy=false;Page(9);Scan();}
+}
+void TestFallback(){
+ var j=new Upgrade{Id="OpenAI.ChatGPT",Name="ChatGPT",Old="1.0",New="2.0"};
+ string row="ChatGPT    9PLM9XGG6VKS    1.0    msstore";
+ foreach(int first in new[]{0,unchecked((int)0x80070002),unchecked((int)0x8A15002B),1602}){
+ var calls=new List<string>();
+ string report=Perform(j,(src,id)=>{calls.Add(src+" "+id);return src=="winget"?first:0;},(src,id)=>id==""?row:"ChatGPT  "+id+"  "+(src=="winget"?"1.0":"2.0"),v=>{});
+ if(calls.Count!=(first==1602?1:2)||first!=1602&&(!report.Contains("1.0 → 2.0")||calls[1]!="msstore 9PLM9XGG6VKS"))throw new Exception("Fallback");
+ }
+ if(StoreMatch(j,row+"\n"+row)!=""||StoreMatch(j,row.Replace("1.0","1.1"))!=""||StoreMatch(j,row.Replace("9PLM9XGG6VKS","9PLM9XGG6VKX"))!="")throw new Exception("Ambiguous Store");
+}
+
 void Updates(){
     var retry=Btn(L("Jetzt prüfen","Check now"),Scan);retry.IsEnabled=!scanning;
     var run=Btn(L("Alle aktualisieren","Update all"),()=>RunUpdates(pending.ToArray()),true);run.IsEnabled=pending.Count>0&&!scanning;run.Opacity=run.IsEnabled?1:.45;
     Row(ScanStatus(),checkedAt==default(DateTime)?"":L("Zuletzt geprüft um ","Last checked at ")+checkedAt.ToString("T"),retry,run);
     if(scanError!=""){Row("WinGet",scanError);Tool("App Installer",L("WinGet installieren oder aktualisieren","Install or update WinGet"),"ms-windows-store://pdp/?ProductId=9NBLGGH4NNS1");}
     if(skipped>0)Row(L("Unvollständige Liste","Incomplete list"),skipped+L(" Einträge konnten nicht sicher zugeordnet werden."," entries could not be matched reliably."));
-    foreach(var item in pending){var job=item;Row(job.Name,job.Id+"   ·   "+job.Old+" → "+job.New,Btn(L("Aktualisieren","Update"),()=>RunUpdates(new[]{job})));}
-    if(updateReport!="")Row(L("Letzter Durchlauf","Last run"),updateReport);
+    if(!test&&File.Exists(LogPath))body.Children.Add(Btn(L("Update-Protokoll öffnen","Open update log"),()=>Process.Start(Sys("notepad.exe"),"\""+LogPath+"\"")));if(updateReport!="")Row(L("Letzter Durchlauf","Last run"),updateReport);foreach(var item in pending){var job=item;Row(job.Name,job.Id+"   ·   "+job.Old+" → "+job.New,Btn(L("Aktualisieren","Update"),()=>RunUpdates(new[]{job})));}
+    
 }
 ComboBox Pick(string[] options,int selected,Action<int> change){
     var cb=new ComboBox{ItemsSource=options,SelectedIndex=selected,Width=165,Padding=new Thickness(10,6,6,6)};
@@ -194,7 +295,7 @@ void Settings(){
         Row(L("Ashbyte-Updates","Ashbyte updates"),L("Beim Start auf GitHub nach neuen Versionen suchen.","Check GitHub for new releases at startup."),Pick(new[]{L("Ein","On"),L("Aus","Off")},githubCheck?0:1,i=>{githubCheck=i==0;SavePrefs();ShowRelease();CheckRelease();}));
 var history=new StackPanel();
     notes.Clear();
-    AddRelease(history,"1.3.0",L("Alle Reiter gemeinsam anwenden","Apply across tabs"),L("Eine Übersicht für Registry, Dienste, Aufgaben und Apps. Ein Wiederherstellungspunkt vor dem Start.","One review for registry, services, tasks and apps. One restore point before starting."));AddRelease(history,"1.2.0",L("Vorlagen zum Optimieren hinzugefügt","Added optimization presets"),L("Vorlage wählen, Häkchen prüfen und bei Bedarf anpassen.","Choose a preset, review the checkboxes and adjust them as needed."));
+    AddRelease(history,"1.4.0",L("Microsoft Store als zweiter Versuch","Microsoft Store fallback"),L("Bei fehlgeschlagenen Updates die Store-Version prüfen. Ergebnisse und Versionsnummern lokal protokollieren.","Check the Store after failed updates. Log results and versions locally."));AddRelease(history,"1.3.6",L("Fehler in Ruhe lesen","Read update errors"),L("Bei fehlgeschlagenen Updates bleibt die Konsole bis zur Eingabetaste offen.","After a failed update the console waits for Enter."));AddRelease(history,"1.3.5",L("WinGet-Konsole","WinGet console"),L("Einzel- und Sammelupdates laufen wieder im sichtbaren Terminal. Ashbyte prüft danach die Update-Liste.","Single and bulk updates use the visible terminal again. Ashbyte checks the update list afterwards."));AddRelease(history,"1.3.4",L("Auf Codex warten","Wait for Codex"),L("Das ChatGPT-Update startet automatisch, sobald Codex vollständig beendet ist.","The ChatGPT update starts automatically once Codex exits."));AddRelease(history,"1.3.3",L("Automatischer MSIX-Versuch","Automatic MSIX retry"),L("Bei ChatGPT-Fehler 0x80070002 versucht Ashbyte einmal automatisch die MSIX-Installation.","Ashbyte retries the ChatGPT update once via MSIX after error 0x80070002."));AddRelease(history,"1.3.2",L("ChatGPT-Update","ChatGPT update"),L("Alternativer MSIX-Installationsweg bei Fehler 0x80070002.","Alternative MSIX installation for error 0x80070002."));AddRelease(history,"1.3.1",L("WinGet-Updates in Ashbyte","WinGet updates in Ashbyte"),L("Fortschritt am Update-Button und Fehlermeldungen direkt in der Liste.","Progress on the update button and errors in the list."));AddRelease(history,"1.3.0",L("Alle Reiter gemeinsam anwenden","Apply across tabs"),L("Eine Übersicht für Registry, Dienste, Aufgaben und Apps. Ein Wiederherstellungspunkt vor dem Start.","One review for registry, services, tasks and apps. One restore point before starting."));AddRelease(history,"1.2.0",L("Vorlagen zum Optimieren hinzugefügt","Added optimization presets"),L("Vorlage wählen, Häkchen prüfen und bei Bedarf anpassen.","Choose a preset, review the checkboxes and adjust them as needed."));
     AddRelease(history,"1.1.0",L("Aufklappbarer Versionsverlauf","Expandable release history"),L("Alle dokumentierten Ausgaben seit der ersten Beta sind in den Einstellungen zusammengefasst.","Settings now lists every documented release since the first beta."),L("Klicke auf eine Version, um die Änderungen ein- oder auszublenden.","Select a version to show or hide its changes."));
     AddRelease(history,"1.0.8",L("Kompaktere Ansicht","Compact layout"),L("Kleinere Schrift und weniger Abstand schaffen mehr Platz für die Optionen unter „Optimieren“.","Smaller text and tighter spacing show more options in Tweaks."),L("Fahre mit der Maus über eine Option oder aktiviere „Erklärungen anzeigen“.","Hover over an option or enable “Show descriptions”."));
     AddRelease(history,"1.0.7",L("Mehrfachauswahl","Batch actions"),L("Markiere mehrere Dienste, geplante Aufgaben oder Windows-Apps im selben Reiter.","Select multiple services, scheduled tasks or Windows apps in the same tab."),L("Prüfe die Liste vor dem Anwenden. Anschließend siehst du das Ergebnis für jeden Eintrag.","Review the selection before applying it and see the result for each item."));
@@ -225,7 +326,7 @@ void AddRelease(StackPanel history,string version,string title,params string[] c
     notes.Add(item);history.Children.Add(item);
 }
 void CheckNotes(){
-    if(notes.Count!=11||(string)notes[0].Tag!=Branding.Release||!notes[0].IsExpanded||notes.Skip(1).Any(x=>x.IsExpanded))throw new Exception("Release history");
+    if(notes.Count!=18||(string)notes[0].Tag!=Branding.Release||!notes[0].IsExpanded||notes.Skip(1).Any(x=>x.IsExpanded))throw new Exception("Release history");
     foreach(var item in notes){
         item.IsExpanded=true;UpdateLayout();
         if(((StackPanel)item.Content).ActualHeight<20)throw new Exception("Release details");
@@ -1787,7 +1888,18 @@ ReadPrefs("en\nmode=light\nupdates=off");SavePrefs();ReadPrefs("de");LoadPrefs()
 ReadPrefs("de");if(en||!autoCheck||!dark)throw new Exception("Default");
 checkedAt=DateTime.Now;
 Page(0);UpdateLayout();Capture("UpdatesHome.png");Page(4);UpdateLayout();Capture("SoftwareWing.png");Page(9);UpdateLayout();Capture("UpdatesList.png");Page(8);UpdateLayout();Capture("Settings.png");
-testLaunches.Clear();RunUpdates(pending.ToArray());if(busy||pending.Count!=1||pending[0].Id!="Mozilla.Firefox"||!testLaunches.SequenceEqual(new[]{"upgrade Mozilla.Firefox","upgrade VideoLAN.VLC"}))throw new Exception("Update queue");testLaunches.Clear();pending.Clear();updateReport="";checkedAt=default(DateTime);Page(0);}
+foreach(bool english in new[]{false,true}){
+ string suffix=english?"-en.png":".png";
+ en=english;dark=true;styleIndex=0;category=0;Rebuild();
+ Page(1);presets.SelectedIndex=4;UpdateLayout();Capture("profiles"+suffix);
+ details.IsChecked=true;details.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));UpdateLayout();Capture("options"+suffix);
+ findTweak.Text="Explorer";UpdateLayout();Capture("search"+suffix);findTweak.Clear();
+ details.IsChecked=false;details.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));presets.SelectedIndex=0;
+ Page(4);UpdateLayout();Capture("software"+suffix);
+ Page(9);UpdateLayout();Capture("updates"+suffix);
+ styleIndex=1;Rebuild();Page(8);UpdateLayout();Capture("themes"+suffix);
+}
+en=false;styleIndex=0;Rebuild();Page(9);testLaunches.Clear();RunUpdates(pending.ToArray());if(busy||pending.Count!=1||pending[0].Id!="Mozilla.Firefox"||!testLaunches.SequenceEqual(new[]{"upgrade Mozilla.Firefox","upgrade VideoLAN.VLC"}))throw new Exception("Update queue");TestFallback();testLaunches.Clear();pending.Clear();updateReport="";checkedAt=default(DateTime);Page(0);}
 
 void CheckDisks(){
 if(!dark||UsedPart(100,40)!=0.6||UsedPart(100,100)!=0||UsedPart(100,0)!=1||UsedPart(0,0)!=0)throw new Exception("Disk calculations");
@@ -1880,9 +1992,18 @@ if(exit==0)chosen.Remove(job.Key);
 }}
 catch(Exception e){report+=L("WinGet konnte nicht gestartet werden. App Installer prüfen.\n","Could not launch WinGet. Check App Installer.\n")+e.Message;}
 finally{busy=false;Page(4);if(autoCheck)Scan();scroll.ScrollToEnd();Info(L("Ergebnisse stehen unter der Softwareauswahl.","Results are below the software list."));}}
-static readonly List<string> testLaunches=new List<string>();static int Launch(string id,bool upgrade){
+static readonly List<string> testLaunches=new List<string>();static ProcessStartInfo UpgradeConsole(string program,string id,string source="winget"){if(source!="winget"&&source!="msstore"||source=="msstore"&&!StoreId(id))throw new InvalidDataException();
+ if(!ValidId(id))throw new InvalidOperationException("WinGet ID");
+ string script=@"$code=1;try { $ErrorActionPreference='Stop'; & $env:ASH_WINGET upgrade --source $env:ASH_SOURCE --exact --id $env:ASH_ID; $code=$LASTEXITCODE } catch { Write-Host $_ -ForegroundColor Red }; if($code -ne 0){Write-Host ('{0}  0x{1:X8}' -f $env:ASH_ID,$code) -ForegroundColor Yellow; Write-Host $env:ASH_PROMPT; if($env:ASH_SOURCE -eq 'msstore'){[void][Console]::ReadLine()}else{Start-Sleep -Seconds 4}}; exit $code";
+ var info=new ProcessStartInfo(PS,"-NoLogo -NoProfile -Command \""+script+"\""){UseShellExecute=false,CreateNoWindow=false,WorkingDirectory=Environment.SystemDirectory};
+ info.EnvironmentVariables["ASH_WINGET"]=program;
+ info.EnvironmentVariables["ASH_ID"]=id;
+ info.EnvironmentVariables["ASH_SOURCE"]=source;info.EnvironmentVariables["ASH_PROMPT"]=source=="winget"?L("Ashbyte prüft den Update-Status …","Ashbyte is checking the update status …"):L("Update fehlgeschlagen. Zum Fortfahren Enter drücken.","Update failed. Press Enter to continue.");
+ return info;
+}
+static int Launch(string id,bool upgrade){
 if(!ValidId(id))throw new InvalidOperationException("WinGet ID");if(test){testLaunches.Add((upgrade?"upgrade ":"install ")+id);return id=="Mozilla.Firefox"?1:0;}
-using(var p=Process.Start(new ProcessStartInfo(wing,(upgrade?"upgrade":"install")+" --source winget --exact --id "+id){UseShellExecute=false,CreateNoWindow=false,WorkingDirectory=Environment.SystemDirectory})){p.WaitForExit();return p.ExitCode;}}
+using(var p=Process.Start(upgrade?UpgradeConsole(wing,id):new ProcessStartInfo(wing,"install"+" --source winget --exact --id "+id){UseShellExecute=false,CreateNoWindow=false,WorkingDirectory=Environment.SystemDirectory})){p.WaitForExit();return p.ExitCode;}}
 static readonly Dictionary<string,System.Windows.Media.Imaging.BitmapImage> icons=new Dictionary<string,System.Windows.Media.Imaging.BitmapImage>();
 static UIElement AppLabel(string id,string name){
 System.Windows.Media.Imaging.BitmapImage source;
